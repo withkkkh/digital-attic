@@ -178,4 +178,3 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('hashchange',route);
 select(0);
 route();
-

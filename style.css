@@ -121,4 +121,3 @@ footer[hidden]{display:none}
 @media(min-aspect-ratio:24/10){.stage{max-width:248svh;margin:auto}}
 @media(max-aspect-ratio:2/5){.stage{max-height:250vw}}
 @media(prefers-reduced-motion:reduce){*,*:after{transition:none!important;animation:none!important}}
-

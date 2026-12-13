@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#754331">
+  <meta name="description" content="蔡玮晨的个人数字阁楼，收集运营手账、项目、视觉设计与影像。">
+  <title>Digital Attic · 蔡玮晨的个人数字阁楼</title>
+  <link rel="icon" href="assets/heart.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="content.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main class="stage">
+    <div class="world">
+      <picture>
+        <source media="(max-aspect-ratio: 1/1)" srcset="assets/pocket.webp">
+        <img class="desk" fetchpriority="high" src="assets/desk.webp" alt="木质桌面上，珠光粉双屏掌机靠在蕾丝桌布旁。">
+      </picture>
+      <div class="console">
+        <button class="upper" data-action="open" aria-label="按下开始，打开当前栏目"></button>
+        <div class="lcd" aria-label="掌机文件夹">
+          <div class="bar"><b>✶　MY FILES</b><span id="counter"></span></div>
+          <div id="folders"></div>
+          <div class="switch">
+            <button data-action="prev" aria-label="上一栏目">‹</button>
+            <button data-action="open" id="selected" aria-live="polite"></button>
+            <button data-action="next" aria-label="下一栏目">›</button>
+          </div>
+        </div>
+        <div id="keys"></div>
+      </div>
+      <button class="disc" data-action="sound" aria-label="光碟，切换声音" aria-pressed="false"></button>
+    </div>
+    <header>
+      <button class="brand" data-action="home" aria-label="蔡玮晨，回到首页">
+        <img src="assets/heart.svg" alt="">WEICHEN CAI <span>/</span> <span>蔡玮晨</span>
+      </button>
+      <div class="tools">
+        <button data-action="sound" aria-pressed="false"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="sound">SOUND OFF</span></button>
+        <button data-action="menu" class="hamburger" aria-label="打开目录" aria-haspopup="dialog"><i></i><i></i></button>
+      </div>
+    </header>
+    <div class="title">
+      <p>＊ WEICHEN'S <span>/</span> 个人数字阁楼 ＊</p>
+      <h1>Digital <em>Attic</em></h1>
+      <svg viewBox="0 0 600 455" aria-hidden="true">
+        <defs><path id="spark" d="M0 -30 4 -5 23 0 4 5 0 30 -4 5 -23 0 -4 -5Z"/></defs>
+        <path d="M108 299C-219 559 465 411 560 279" fill="none" stroke="currentColor" stroke-width="2"/>
+        <use href="#spark" x="465" y="65"/><use href="#spark" transform="translate(493 42) scale(.41)" fill="#ffc9dc"/>
+        <use href="#spark" transform="translate(437 109) scale(.27)"/>
+        <use href="#spark" transform="translate(31 431) scale(.8)"/><use href="#spark" transform="translate(551 318) scale(.51)" fill="#ffc9dc"/>
+      </svg>
+    </div>
+    <nav id="sections" aria-label="阁楼栏目"></nav>
+  </main>
+  <dialog id="archive" aria-labelledby="heading">
+    <div class="window">
+      <div class="strip"><span id="path"></span><button data-action="close" aria-label="关闭">×</button></div>
+      <article id="page"></article>
+      <footer><button data-action="prev">← 上一栏</button><button data-action="menu">目录</button><button data-action="next">下一栏 →</button></footer>
+    </div>
+  </dialog>
+  <noscript>请启用 JavaScript 打开掌机档案。</noscript>
+</body>
+</html>

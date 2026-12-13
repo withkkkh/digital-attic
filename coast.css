@@ -24,6 +24,8 @@ html:has(dialog[open]) { overflow:hidden }
 .shore { position:absolute;inset:0;visibility:hidden;overflow:hidden;color:#664a39;isolation:isolate }
 .shore:before { content:"";position:absolute;inset:0;background:url(assets/coast.webp) center center / cover no-repeat;image-rendering:pixelated;z-index:-1;visibility:visible;opacity:var(--arrival,0);pointer-events:none }
 .ashore .shore:before { opacity:1 }
+.grass { position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;pointer-events:none;z-index:-1 }
+@media(prefers-reduced-motion:reduce) { .grass { display:none } }
 .ashore .shore { visibility:visible }
 .ashore .stage,.ashore .dive { visibility:hidden }
 .shore-head,.signature,.back,.responses,.responses button { display:flex;align-items:center }

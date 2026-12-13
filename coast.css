@@ -1,11 +1,11 @@
 @font-face {
   font-family: AtticRound;
-  src: url(assets/attic-round.woff2) format("woff2");
+  src: url(assets/attic-round.woff2?v=4) format("woff2");
   font-display: swap;
 }
 :root { --soft: AtticRound,"Hiragino Maru Gothic ProN","YouYuan","PingFang SC","Microsoft YaHei",sans-serif }
 html:has(dialog[open]) { overflow:hidden }
-.journey { height:240vh;height:240svh;position:relative }
+.journey { height:calc(100vh + 160px);height:calc(100dvh + 160px);position:relative }
 .view { position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;background:#508ccc }
 .stage { height:100%;max-height:none;min-height:0 }
 .world { transform-origin:0 0 }
@@ -37,7 +37,11 @@ html:has(dialog[open]) { overflow:hidden }
 .ribbon text { fill:#fff9e7;font:400 51px var(--soft);letter-spacing:2px;stroke:#fff9e7;stroke-width:2.3px }
 .meeting { display:flex;align-items:flex-end;justify-content:center;position:absolute;bottom:10%;left:50%;transform:translateX(-50%);width:min(83vw,139svh);font-size:min(1.97vw,3.23svh);gap:2.6em }
 .portrait { position:relative;width:10.6em;flex-shrink:0 }
-.portrait img { width:100%;display:block;position:relative;filter:drop-shadow(0 4px 2px #62303b20) }
+.portrait img { width:100%;display:block;position:relative }
+.portrait canvas { display:none;position:absolute;top:0;left:50%;transform:translateX(-50%);height:100%;pointer-events:none }
+.portrait.ready canvas { display:block }
+.portrait.ready img { visibility:hidden }
+.portrait:focus-visible { outline-offset:6px;border-radius:45% }
 .portrait:before { content:"";position:absolute;bottom:-2%;width:97%;height:8%;left:-1%;border-radius:50%;background:#29382d83;filter:blur(6px) }
 .greeting { width:25em;margin-bottom:.25em }
 .speech { position:relative;background:#fff9e6;box-shadow:0 7px 0 #583a4230,0 14px 30px #50332415;transform:rotate(-1.3deg);border-radius:22% 17% 21% 18% / 47% 45% 48% 51%;padding:2.25em 1em 1.85em 2.65em;line-height:1.85;letter-spacing:.02em }
@@ -84,4 +88,12 @@ html:has(dialog[open]) { overflow:hidden }
  .responses { font-size:1em }
  .responses button { min-height:34px }
 }
-@media(prefers-reduced-motion:reduce){.journey{height:175svh}}
+@media(prefers-reduced-motion:no-preference) {
+  .ashore .greeting { animation:hello .4s cubic-bezier(.16,.95,.39,1.26) both;transform-origin:15% 45% }
+  .ashore .ribbon svg { animation:hello .45s cubic-bezier(.16,.95,.39,1.26) both }
+  .speech p span { animation:letter .065s var(--wait) both }
+  .speech:after { animation:point .85s ease-in-out infinite alternate }
+  @keyframes hello { from { opacity:0;transform:translateY(12px) scale(.88) } to { opacity:1;transform:none } }
+  @keyframes letter { from {opacity:0} to {opacity:1} }
+  @keyframes point { to {transform:translateY(.16em)} }
+}

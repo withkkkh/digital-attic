@@ -169,7 +169,7 @@ document.addEventListener('click',e => {
 dialog.addEventListener('cancel', e=>{e.preventDefault();closeFile();});
 document.addEventListener('keydown',e=>{
   if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
-  if (!dialog.open && document.body.classList.contains('ashore')) return;
+  if (!dialog.open && (document.body.classList.contains('ashore') || $('.stage').inert)) return;
   if (['ArrowLeft','ArrowRight'].includes(e.key)) {
     e.preventDefault();
     move(e.key==='ArrowLeft'?-1:1);

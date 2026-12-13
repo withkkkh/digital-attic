@@ -11,7 +11,8 @@
   const clamp = x => Math.min(1,Math.max(0,x));
   const smooth = (a,b,x) => {const f=clamp((x-a)/(b-a));return f*f*(3-2*f)};
   let width,height,worldW,worldH,cx,cy,zoom,limit,particles = [];
-  let frame = 0, here = false, progress = 0;
+  const threshold = 56;
+  let frame = 0, here = false, progress = 0, destination = 0, settle;
 
   function sampleTitle() {
     const r = get('.title').getBoundingClientRect();
@@ -58,27 +59,29 @@
     zoom=Math.max(width/(446*unit),height/(268*unit));
     dust.width=width;dust.height=height;
     sampleTitle();
-    update();
+    render(progress);
   }
 
-  function update() {
-    frame=0;
-    const p=progress=clamp(window.scrollY/limit);
-    const end=reduced.matches ? p>=.5 : p>=.9;
+  function render(value) {
+    progress=value;
+    const p=value*.9;
+    const end=value===1;
     if(here!==end) {
       here=end;
+      const returnFocus=!end && shore.contains(document.activeElement);
       document.body.classList.toggle('ashore',end);
       shore.inert=!end;
+      window.coastGreeting(end);
       if (!get('dialog').open) document.title=end?'kkkh · Digital Attic':'Digital Attic · 蔡玮晨的个人数字阁楼';
       theme.content=end?'#437dcc':'#754331';
       if(end && document.activeElement===dive) back.focus({preventScroll:true});
-      if(!end && document.activeElement===back) dive.focus({preventScroll:true});
+      if(returnFocus) dive.focus({preventScroll:true});
     }
-    const moving=!reduced.matches && p>.015 && !end;
+    const moving=p>0 && !end;
     stage.inert=end || moving;
     stage.classList.toggle('moving',moving);
     dive.style.opacity=String(moving ? 1-smooth(.05,.24,p) : 1);
-    dive.style.pointerEvents=moving && p>.23?'none':'auto';
+    dive.style.pointerEvents=moving?'none':'auto';
     dive.tabIndex=end?-1:0;
     shore.style.setProperty('--arrival',moving ? smooth(.81,.895,p) : 0);
     if (!moving) {
@@ -99,23 +102,61 @@
     horizon.style.opacity=smooth(.59,.835,p);
     scatter(p,width/2+tx,height/2+ty);
   }
-  function queue() {if(!frame) frame=requestAnimationFrame(update)}
+  // Scrolling signals intent only. A timed shot keeps playing even after the
+  // wheel or finger stops. Anchor both ends so momentum cannot scrub it.
+  function anchor() {
+    clearTimeout(settle);
+    window.scrollTo({top:destination*limit,behavior:'instant'});
+  }
   function travel(toCoast) {
-    window.scrollTo({top:toCoast?limit:0,behavior:reduced.matches?'instant':'smooth'});
+    if(get('dialog').open) return;
+    destination=Number(toCoast);
+    clearTimeout(settle);
+    cancelAnimationFrame(frame);
+    const start=progress;
+    const duration=reduced.matches ? 0 : (toCoast?1060:840)*Math.abs(destination-start);
+    const started=performance.now();
+    function tick(time) {
+      const t=duration?clamp((time-started)/duration):1;
+      if(t<1) {
+        render(start+(destination-start)*t);
+        frame=requestAnimationFrame(tick);
+      } else {
+        frame=0;
+        render(destination);
+        anchor();
+      }
+    }
+    tick(started);
+  }
+  function onScroll() {
+    if(frame || get('dialog').open) return;
+    const distance=here ? limit-window.scrollY : window.scrollY;
+    clearTimeout(settle);
+    if(distance>=threshold) travel(!here);
+    else if(distance>0) settle=setTimeout(anchor,220);
   }
   dive.addEventListener('click',()=>travel(true));
   back.addEventListener('click',()=>travel(false));
   window.addEventListener('keydown',event=>{
     if(get('dialog').open || event.altKey || event.metaKey || event.ctrlKey) return;
-    if((event.key==='Escape'||event.key.toLowerCase()==='b')&&progress>0) travel(false);
-    if(event.key==='Enter' && stage.inert && !here && document.activeElement===document.body) {
+    if((event.key==='Escape'||event.key.toLowerCase()==='b') && destination) travel(false);
+    if(frame) return;
+    if(!here && ['ArrowDown','PageDown','End'].includes(event.key)) {
       event.preventDefault();
       travel(true);
     }
+    if(here && ['ArrowUp','PageUp','Home'].includes(event.key)) {
+      event.preventDefault();
+      travel(false);
+    }
   },true);
-  window.addEventListener('scroll',queue,{passive:true});
+  window.addEventListener('scroll',onScroll,{passive:true});
   window.addEventListener('resize',measure);
-  window.addEventListener('pageshow',measure);
-  reduced.addEventListener('change',measure);
+  window.addEventListener('pageshow',()=>{ measure();onScroll() });
+  reduced.addEventListener('change',()=>{
+    if(frame) travel(Boolean(destination));
+    if(here) window.coastGreeting(true);
+  });
   measure();
 })();

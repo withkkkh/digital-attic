@@ -1,0 +1,141 @@
+// The reference portrait is a 971 × 1620 drawing. Keep the face as one
+// rigid piece, with separate shoulder pivots for the two paws.
+(() => {
+  const button = document.querySelector('.portrait');
+  const img = button.querySelector('img');
+  const canvas = button.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  const message = document.querySelector('.speech p');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const head = new Path2D('M0 0H971V790H740Q486 957 230 790H0Z');
+  const torso = new Path2D('M361 850 Q356 907 312 980 Q283 1030 269 1108 L241 1245 H0 V1620 H971 V1245 H730 L692 1108 Q681 1030 655 980 Q610 906 607 850Z');
+  const arm = new Path2D('M0 842 H321 Q379 853 328 944 L215 1180 L188 1245 H0Z');
+  const eyelid = new Path2D('M210 258 Q215 263 222 282 C265 161 417 181 406 325 Q396 460 209 456 Q174 358 210 258Z');
+  let last, frame, idle, active=false;
+  const ease = (a,b,x)=> {
+    const f=Math.max(0,Math.min(1,(x-a)/(b-a)));
+    return f*f*(3-2*f);
+  };
+
+  function piece(mask) {
+    ctx.save();
+    ctx.clip(mask);
+    ctx.drawImage(img,0,0,971,1620);
+    ctx.restore();
+  }
+  function mirrored(right,paint) {
+    ctx.save();
+    if(right) {ctx.translate(971,0);ctx.scale(-1,1)}
+    paint();
+    ctx.restore();
+  }
+  function paw(angle) {
+    ctx.translate(324,904);
+    ctx.rotate(angle);
+    // Shoulder under the collar, visible when the paw is raised.
+    ctx.fillStyle='#f68eae';
+    ctx.beginPath();ctx.arc(5,-3,34,0,Math.PI*2);ctx.fill();
+    ctx.translate(-324,-904);
+    piece(arm);
+  }
+  function closeEye() {
+    const pink=ctx.createLinearGradient(211,310,406,312);
+    pink.addColorStop(0,'#fc98bd');pink.addColorStop(1,'#fdafce');
+    ctx.fillStyle=pink;ctx.fill(eyelid);
+    ctx.lineCap='round';ctx.lineWidth=25;ctx.strokeStyle='#4a2434';
+    ctx.stroke(new Path2D('M226 366 Q304 241 379 339 M236 350 Q218 351 211 337'));
+  }
+  function smile(open) {
+    const lip=795+57*open;
+    ctx.fillStyle='#612938';
+    ctx.fill(new Path2D('M312 742 Q481 '+(835-81*open)+' 656 742 C598 '+lip+' 566 '+lip+' 485 '+lip+' C406 '+lip+' 362 '+lip+' 312 742Z'));
+    if(open>.35) {
+      ctx.fillStyle='#e97079';
+      ctx.beginPath();ctx.ellipse(486,lip-25,76*open,24*open,0,0,Math.PI*2);ctx.fill();
+    }
+  }
+  function draw(left,right,tilt,closed,open) {
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    const s=canvas.height/1620;
+    ctx.setTransform(s,0,0,s,(canvas.width-971*s)/2,0);
+    if(!left && !right && !tilt) ctx.drawImage(img,0,0,971,1620);
+    else {
+      mirrored(false,()=>paw(left));
+      mirrored(true,()=>paw(right));
+      piece(torso);
+      ctx.fillStyle='#d9eff0';
+      ctx.beginPath();ctx.ellipse(485,854,109,45,0,0,Math.PI*2);ctx.fill();
+      ctx.translate(485,682);
+      ctx.rotate(tilt);
+      ctx.translate(-485,-682);
+      piece(head);
+    }
+    if(closed) {mirrored(false,closeEye);mirrored(true,closeEye)}
+    if(open>.03) smile(open);
+    button.classList.add('ready');
+  }
+  function rest() {
+    button.classList.remove('ready');
+    if(!active || reduced.matches) return;
+    idle=setTimeout(()=>{
+      if(document.hidden || document.querySelector('dialog').open) return rest();
+      draw(0,0,0,true,0);
+      idle=setTimeout(rest,135);
+    },3200+Math.random()*3800);
+  }
+  function gesture(kind) {
+    const start=performance.now();
+    function tick(now) {
+      if(!active || reduced.matches) return;
+      const t=now-start;
+      const rise=ease(0,360,t)*(1-ease(1050,1510,t));
+      const bob=rise*Math.sin((t-280)*Math.PI/210);
+      const talk=rise*(.77+.23*Math.cos(t/62));
+      if(kind==='wave') draw(1.75*rise+.29*bob,.17*rise,.065*rise,false,talk);
+      if(kind==='tilt') draw(.30*rise,.53*rise,-.165*rise,t>930 && t<1080,talk);
+      if(kind==='cheer') draw(.95*rise+.09*bob,.95*rise+.09*bob,.09*rise,t>240 && t<950,talk);
+      if(t<1520) frame=requestAnimationFrame(tick);
+      else rest();
+    }
+    frame=requestAnimationFrame(tick);
+  }
+
+  function greet() {
+    cancelAnimationFrame(frame);
+    clearTimeout(idle);
+    const options=window.GREETINGS.filter(g=>g[0]!==last);
+    const pool=options.length ? options : window.GREETINGS;
+    const [kind,...lines]=pool[Math.floor(Math.random()*pool.length)];
+    last=kind;
+    const text=document.createDocumentFragment();
+    let wait=160;
+    lines.forEach((line,i)=>{
+      if(i) {text.append(document.createElement('br'));wait+=105}
+      line.split('*').forEach((part,j)=>{
+        const run=j%2?document.createElement('strong'):document.createDocumentFragment();
+        for(const char of part) {
+          const span=document.createElement('span');
+          span.textContent=char;
+          span.style.setProperty('--wait',wait+'ms');
+          run.append(span);
+          wait+=/[！？，。]/.test(char)?75:31;
+        }
+        text.append(run);
+      });
+    });
+    message.replaceChildren(text);
+    if(!reduced.matches && img.naturalWidth) gesture(kind);
+    else rest();
+  }
+  button.addEventListener('click',greet);
+  window.coastGreeting=on=>{
+    active=on;
+    if(on) greet();
+    else {
+      clearTimeout(idle);
+      cancelAnimationFrame(frame);
+      button.classList.remove('ready');
+    }
+  };
+})();

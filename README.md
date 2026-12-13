@@ -15,11 +15,12 @@
 
 - 可以点击栏目或屏幕文件夹。左右键切换，回车打开，Esc 返回。声音默认关闭，点右上角声波或光碟启用按键音。
 - 下滑或点「去海边」进入掌机上屏。海边的「认识 kkkh」打开个人档案，「翻翻作品」打开其余四个栏目。上滑、按 B 或点「返回书桌」都能回到首页。
-- `coast.js` 按原生滚动进度对齐掌机上屏和海岸。系统开启减少动态效果时直接切换场景。`coast.css` 控制第二屏样式。
+- `coast.js` 在滚动达到 56 像素后自动推进到海岸，耗时约一秒。上滑返回。系统开启减少动态效果时直接切换场景，同时停用角色动作与逐字显示。
+- 到海边或点击珮琳可以触发问候。编辑 `content.js` 末尾的 GREETINGS 即可改台词。动作有 wave、tilt、cheer 三种，相邻两次的动作不同。`greeting.js` 控制角色与对话，`coast.css` 控制第二屏样式。
 - `style.css` 控制字体和场景定位。两张背景共用同一套掌机坐标，基准点位于转轴附近。重新渲染时如改变机位或开合角度，请同步调整 .console、.lcd、.upper 和 app.js 中的 keys。
 - `assets/desk.webp` 为横屏，`assets/pocket.webp` 为竖屏。源工程和未发布作品单独保存。
 
 ## 海边的设计参考
 
-- 海边的按钮和缎带参考[任天堂的岛民图鉴](https://www.nintendo.com/jp/switch/acbaa/namelist/inu.html)。珮琳是《动物森友会》中的角色，静态同人插画参考了 [Nookipedia 角色图](https://nookipedia.com/wiki/Cookie)。本站为个人作品，与任天堂无关联。
+- 海边的按钮和缎带参考[任天堂的岛民图鉴](https://www.nintendo.com/jp/switch/acbaa/namelist/inu.html)。珮琳是《动物森友会》中的角色，同人插画参考了 [Nookipedia 角色图](https://nookipedia.com/wiki/Cookie)。本站为个人作品，与任天堂无关联。
 - 圆体字使用[寒蝉全圆体](https://github.com/Warren2060/ChillRound)的网页子集，已重命名为 Attic Round。许可见 [SIL Open Font License 1.1](assets/OFL.txt)。新增文字缺字时使用系统字体。

@@ -8,10 +8,11 @@
   <title>Digital Attic · 蔡玮晨的个人数字阁楼</title>
   <link rel="icon" href="assets/heart.svg">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="coast.css">
-  <script defer src="content.js"></script>
-  <script defer src="app.js?v=coast1"></script>
-  <script defer src="coast.js"></script>
+  <link rel="stylesheet" href="coast.css?v=4">
+  <script defer src="content.js?v=4"></script>
+  <script defer src="app.js?v=4"></script>
+  <script defer src="greeting.js?v=4"></script>
+  <script defer src="coast.js?v=4"></script>
 </head>
 <body>
   <main class="journey">
@@ -77,11 +78,14 @@
         </svg>
       </h2>
       <div class="meeting">
-        <div class="portrait"><img src="assets/cookie.webp" alt="穿着浅蓝色连衣裙的珮琳"></div>
+        <button type="button" class="portrait" aria-label="再和珮琳打个招呼" title="再和珮琳打个招呼">
+          <img src="assets/cookie.webp?v=4" alt="">
+          <canvas width="768" height="864" aria-hidden="true"></canvas>
+        </button>
         <div class="greeting">
           <div class="speech">
             <span class="speaker">珮琳</span>
-            <p>欢迎来到 <strong>kkkh 的数字阁楼</strong>，琳琳！<br>今天，想先看看什么呢？</p>
+            <p aria-live="polite" aria-atomic="true"></p>
           </div>
           <div class="responses">
             <button type="button" data-action="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4.5"/><path d="M4 21q0-8 8-8t8 8z"/></svg>认识 kkkh</button>

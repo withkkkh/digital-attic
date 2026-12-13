@@ -25,10 +25,9 @@ button:active{filter:brightness(.9)}
 #counter{color:var(--rose)}
 #folders{position:absolute;inset:26% 6% 42%;gap:1%}
 #folders button{width:19%;height:90%;position:relative;display:grid;place-items:center}
-#folders button[aria-current=true]{background:linear-gradient(var(--rose),var(--rose)) 0 0,linear-gradient(var(--rose),var(--rose)) 100% 0,linear-gradient(var(--rose),var(--rose)) 0 100%,linear-gradient(var(--rose),var(--rose)) 100% 100%;background-size:18% 5%;background-repeat:no-repeat}
-#folders button[aria-current=true]:after{content:"";position:absolute;inset:0;border-inline:1cqw solid var(--rose);clip-path:polygon(0 0,100% 0,100% 16%,0 16%,0 84%,100% 84%,100% 100%,0 100%)}
-#folders svg{width:73%;transition:transform .15s}
-#folders button:hover svg{transform:translateY(-8%)}
+#folders:before{content:"";position:absolute;top:5%;left:0;width:19%;height:90%;pointer-events:none;box-sizing:border-box;border:1cqw solid var(--rose);clip-path:polygon(0 0,23% 0,23% 18%,77% 18%,77% 0,100% 0,100% 18%,77% 18%,77% 82%,100% 82%,100% 100%,77% 100%,77% 82%,23% 82%,23% 100%,0 100%,0 82%,23% 82%,23% 18%,0 18%);transform:translateX(calc(var(--choice,0) * 106.57895%));transition:transform .22s cubic-bezier(.2,.84,.28,1.18)}
+#folders svg{width:73%;transition:transform .2s cubic-bezier(.16,.94,.32,1.45)}
+#folders button[aria-current=true] svg{transform:translateY(-7%) scale(1.08)}
 .switch{position:absolute;inset:63% 10% 15%;background:#fffcf6;border:.69cqw solid;border-radius:2.7cqw;box-shadow:0 1.1cqw}
 .switch button{height:100%;width:19%;color:var(--rose);font:700 8cqw var(--mono)}
 #selected{width:62%;font:700 7cqw var(--sans);color:inherit;letter-spacing:.25cqw}

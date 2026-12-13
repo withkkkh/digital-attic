@@ -51,7 +51,7 @@ $('#sections').innerHTML = files.map((f,i) => `<a href="#${f.id}" data-index="${
 const keys = [
   ['A · 打开','open',250,192,40],['B · 返回个人档案','home',201,223,40],
   ['X · 目录','menu',218,145,40],['Y · 切换声音','sound',170,175,40],
-  ['START','open',185,275,96,34],['SELECT','next',177,309,96,34],
+  ['START','dive',185,275,96,34],['SELECT','next',177,309,96,34],
   ['HOME','home',-67,312,83,37],['摇杆 · 下一栏','next',-259,49,95],
   ['左键','prev',-306,169,47,88],['右键','next',-259,180,47,88]
 ];
@@ -62,6 +62,7 @@ function select(i, tone=false) {
   const next = (i + files.length) % files.length;
   if (tone && index !== next) play([392 * 2**(next/12)]);
   index = next;
+  $('#folders').style.setProperty('--choice',index);
   document.querySelectorAll('[data-index]').forEach(el => {
     el.setAttribute('aria-current', Number(el.dataset.index) === index);
   });
@@ -151,6 +152,7 @@ function move(direction) {
   if (dialog.open) openFile(files[index].id);
 }
 const actions = {
+  dive:()=>$('.dive').click(),
   profile:()=>openFile('about'),works:()=>openFile('works'),
   open:()=>openFile(files[index].id),menu:()=>openFile('index'),
   prev:()=>move(-1),next:()=>move(1),sound:toggleSound,

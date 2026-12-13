@@ -4,7 +4,7 @@
   const get = s => document.querySelector(s);
   const stage = get('.stage'), view = get('.view'), world = get('.world');
   const shore = get('.shore'), dive = get('.dive'), back = get('.back');
-  const horizon = get('.horizon');
+  const upper=get('.upper'), vista=get('.vista');
   const dust = get('.dust'), ctx = dust.getContext('2d');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const theme = get('meta[name=theme-color]');
@@ -69,6 +69,8 @@
     if(here!==end) {
       here=end;
       const returnFocus=!end && shore.contains(document.activeElement);
+      // Reuse the same two canvases, including the exact wave and wind phase.
+      (end ? shore : upper).prepend(vista);
       document.body.classList.toggle('ashore',end);
       shore.inert=!end;
       window.coastGreeting(end);
@@ -83,10 +85,9 @@
     dive.style.opacity=String(moving ? 1-smooth(.05,.24,p) : 1);
     dive.style.pointerEvents=moving?'none':'auto';
     dive.tabIndex=end?-1:0;
-    shore.style.setProperty('--arrival',moving ? smooth(.81,.895,p) : 0);
     if (!moving) {
       world.style.transform='';
-      horizon.style.opacity='0';
+      upper.style.removeProperty('--boot-alpha');
       return;
     }
     stage.style.setProperty('--ink-alpha', 1-smooth(.015,.165,p));
@@ -99,7 +100,7 @@
     const tx=cx*(1-center),ty=cy*(1-center);
     const mat=[k*d,-k*b,-k*c,k*a,tx-k*(d*ox-c*oy),ty-k*(a*oy-b*ox)];
     world.style.transform='matrix('+mat.join(',')+')';
-    horizon.style.opacity=smooth(.59,.835,p);
+    upper.style.setProperty('--boot-alpha',1-smooth(.39,.72,p));
     scatter(p,width/2+tx,height/2+ty);
   }
   // Scrolling signals intent only. A timed shot keeps playing even after the
@@ -137,6 +138,10 @@
     else if(distance>0) settle=setTimeout(anchor,220);
   }
   dive.addEventListener('click',()=>travel(true));
+  upper.addEventListener('click',()=>{
+    dive.focus({preventScroll:true});
+    travel(true);
+  });
   back.addEventListener('click',()=>travel(false));
   window.addEventListener('keydown',event=>{
     if(get('dialog').open || event.altKey || event.metaKey || event.ctrlKey) return;

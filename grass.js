@@ -72,7 +72,7 @@
     frame=requestAnimationFrame(tick);
   }
   function sync() {
-    const run=document.body.classList.contains('ashore') && !document.hidden && !dialog.open && !reduced.matches;
+    const run=!document.hidden && !dialog.open && !reduced.matches;
     if(run && !frame) {
       last=performance.now();
       draw(elapsed);
@@ -83,7 +83,6 @@
     }
   }
   const observer=new MutationObserver(sync);
-  observer.observe(document.body,{attributeFilter:['class']});
   observer.observe(dialog,{attributeFilter:['open']});
   reduced.addEventListener('change',sync);
   document.addEventListener('visibilitychange',sync);

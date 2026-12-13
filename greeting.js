@@ -45,6 +45,62 @@
     ctx.lineCap='round';ctx.lineWidth=25;ctx.strokeStyle='#4a2434';
     ctx.stroke(new Path2D('M226 366 Q304 241 379 339 M236 350 Q218 351 211 337'));
   }
+  // Idle blinks use a downward-curving lash, separate from the happy arcs
+  // in the greeting. The original eyes stay still underneath the moving lids.
+  const eyeArea=new Path2D('M194 345 Q195 314 222 266 L235 282 C285 167 410 192 404 320 C399 422 297 457 246 453 Q199 451 207 363Z');
+  function lid(amount,right) {
+    if(amount<=0) return;
+    ctx.clip(eyeArea);
+    const fur=ctx.createLinearGradient(202,320,406,320);
+    fur.addColorStop(0,right?'#ffa5c3':'#fb96bd');
+    fur.addColorStop(.55,right?'#ffabc8':'#fda4c4');
+    fur.addColorStop(1,'#feb4ce');
+    ctx.fillStyle=fur;
+    const upper=216+138*amount, lower=461-107*amount*amount;
+    const edge=108*amount-46;
+    ctx.beginPath();
+    ctx.moveTo(190,185);ctx.lineTo(190,upper);
+    ctx.quadraticCurveTo(290,upper+edge,410,upper-12);
+    ctx.lineTo(410,185);ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(190,465);ctx.lineTo(190,lower);
+    ctx.quadraticCurveTo(290,lower+62*amount,410,lower-12);
+    ctx.lineTo(410,465);ctx.fill();
+    ctx.beginPath();
+    ctx.globalAlpha=ease(.37,.83,amount);
+    ctx.moveTo(209,upper-5);ctx.quadraticCurveTo(217,upper+11,232,upper+14*amount);
+    ctx.quadraticCurveTo(298,upper+edge*.7,386,upper-2);
+    ctx.strokeStyle='#411e30';
+    ctx.lineCap='round';ctx.lineWidth=11+7*amount;
+    ctx.stroke();
+  }
+  function blink(repeat=false) {
+    const start=performance.now();
+    const speed=(repeat ? .86 : 1)*(.92+.16*Math.random());
+    function tick(now) {
+      if(!active || reduced.matches) return;
+      const t=(now-start)/speed;
+      if(t>255 || document.hidden || document.querySelector('dialog').open) {
+        button.classList.remove('blinking');
+        if(!repeat && Math.random()<.13 && !document.hidden && !document.querySelector('dialog').open)
+          idle=setTimeout(()=>blink(true),150+Math.random()*120);
+        else rest();
+        return;
+      }
+      ctx.setTransform(1,0,0,1,0,0);
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      const s=canvas.height/1620;
+      ctx.setTransform(s,0,0,s,(canvas.width-971*s)/2,0);
+      for(const right of [false,true]) {
+        const phase=t-(right?3:0);
+        const amount=ease(0,83,phase)*(1-ease(110,249,phase));
+        mirrored(right,()=>lid(amount,right));
+      }
+      button.classList.add('blinking');
+      frame=requestAnimationFrame(tick);
+    }
+    frame=requestAnimationFrame(tick);
+  }
   function smile(open) {
     const lip=795+57*open;
     ctx.fillStyle='#612938';
@@ -80,9 +136,8 @@
     if(!active || reduced.matches) return;
     idle=setTimeout(()=>{
       if(document.hidden || document.querySelector('dialog').open) return rest();
-      draw(0,0,0,true,0);
-      idle=setTimeout(rest,135);
-    },3200+Math.random()*3800);
+      blink();
+    },2200+Math.random()*3000);
   }
   function gesture(kind) {
     const start=performance.now();
@@ -104,6 +159,7 @@
   function greet() {
     cancelAnimationFrame(frame);
     clearTimeout(idle);
+    button.classList.remove('blinking');
     const options=window.GREETINGS.filter(g=>g[0]!==last);
     const pool=options.length ? options : window.GREETINGS;
     const [kind,...lines]=pool[Math.floor(Math.random()*pool.length)];
@@ -135,7 +191,7 @@
     else {
       clearTimeout(idle);
       cancelAnimationFrame(frame);
-      button.classList.remove('ready');
+      button.classList.remove('ready','blinking');
     }
   };
 })();

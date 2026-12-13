@@ -1,5 +1,4 @@
-// The sea and sky stay on the original 400 × 240 background. Grass shares
-// that coordinate system, rendered at 2x so a half-pixel bend is visible.
+// Both canvases share one animation clock and the 400 × 240 coast coordinates.
 (() => {
   const canvas=document.querySelector('.grass');
   const ctx=canvas.getContext('2d');
@@ -39,6 +38,7 @@
   tufts.sort((a,b)=>a.y-b.y);
 
   function draw(t) {
+    window.drawWeather(t);
     ctx.clearRect(0,320,800,160);
     for(const tuft of tufts) {
       const {x,y,phase}=tuft;

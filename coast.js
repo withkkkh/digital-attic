@@ -2,6 +2,7 @@
 // axes of the upper LCD to align it exactly with the viewport at the end.
 (() => {
   const get = s => document.querySelector(s);
+  const hasDialog=()=>!!get('dialog[open]');
   const stage = get('.stage'), view = get('.view'), world = get('.world');
   const shore = get('.shore'), dive = get('.dive'), back = get('.back');
   const upper=get('.upper'), vista=get('.vista');
@@ -74,14 +75,16 @@
       document.body.classList.toggle('ashore',end);
       shore.inert=!end;
       window.coastGreeting(end);
-      if (!get('dialog').open) document.title=end?'kkkh · Digital Attic':'Digital Attic · 蔡玮晨的个人数字阁楼';
-      theme.content=end?'#437dcc':'#754331';
+      if (!hasDialog()) document.title=end?'kkkh · Digital Attic':'Digital Attic · 蔡玮晨的个人数字阁楼';
+      theme.content={neon:'#07171d',tower:'#fad665'}[document.documentElement.dataset.theme] || (end?'#437dcc':'#754331');
       if(end && document.activeElement===dive) back.focus({preventScroll:true});
       if(returnFocus) dive.focus({preventScroll:true});
     }
     const moving=p>0 && !end;
     stage.inert=end || moving;
     stage.classList.toggle('moving',moving);
+    get('.quick').inert=moving;
+    view.style.setProperty('--journey',value);
     dive.style.opacity=String(moving ? 1-smooth(.05,.24,p) : 1);
     dive.style.pointerEvents=moving?'none':'auto';
     dive.tabIndex=end?-1:0;
@@ -91,6 +94,7 @@
       return;
     }
     stage.style.setProperty('--ink-alpha', 1-smooth(.015,.165,p));
+    if(document.documentElement.dataset.theme!=='attic')return;
     const turn=smooth(.015,.68,p);
     const center=smooth(0,.615,p);
     const scale=Math.pow(zoom,smooth(0,.825,p));
@@ -110,7 +114,7 @@
     window.scrollTo({top:destination*limit,behavior:'instant'});
   }
   function travel(toCoast) {
-    if(get('dialog').open) return;
+    if(hasDialog()) return;
     destination=Number(toCoast);
     clearTimeout(settle);
     cancelAnimationFrame(frame);
@@ -131,7 +135,7 @@
     tick(started);
   }
   function onScroll() {
-    if(frame || get('dialog').open) return;
+    if(frame || hasDialog()) return;
     const distance=here ? limit-window.scrollY : window.scrollY;
     clearTimeout(settle);
     if(distance>=threshold) travel(!here);
@@ -144,7 +148,7 @@
   });
   back.addEventListener('click',()=>travel(false));
   window.addEventListener('keydown',event=>{
-    if(get('dialog').open || event.altKey || event.metaKey || event.ctrlKey) return;
+    if(hasDialog() || event.altKey || event.metaKey || event.ctrlKey) return;
     if((event.key==='Escape'||event.key.toLowerCase()==='b') && destination) travel(false);
     if(frame) return;
     if(!here && ['ArrowDown','PageDown','End'].includes(event.key)) {

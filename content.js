@@ -15,14 +15,14 @@ window.ATTIC = [
     title: "在启真做运营",
     text: [
       "浙江大学启真交叉学科创新创业实验室 · 运营成员、品宣负责人",
-      "这里留给活动策划、宣传物料和活动结束后的复盘。第一篇手账还在整理中。"
+      "在 VERSION X 线上展馆里，我参与了网页制作。把一件作品放上网，要考虑观众先看见什么、怎么走到下一件作品，以及在哪里停下来听完整个故事。"
     ]
   },
   {
     id: "projects", label: "项目档案", en: "PROJECTS", color: "#ffc65c",
-    title: "Digital Attic",
+    title: "从展馆到阁楼",
     text: [
-      "这个网站本身是我的第一件展品。一开始只想给设计、摄影和运营经历找个地方，后来想把打开文件夹的动作也做成作品的一部分。",
+      "在 VERSION X，观众走进展厅，打开《7:55》的档案。在我的数字阁楼，访客从书桌走进掌机里的海岸。两个网站都有一个可以亲自走进去的入口。",
       "掌机、蕾丝、光碟和彩珠在 Blender 里搭成一张桌子。上下两块屏幕，一块留给夏天的海，一块用来翻档案。"
     ],
     image: "assets/desk.webp", alt: "木桌上的珠光粉掌机、蕾丝与散落的彩珠"
@@ -40,10 +40,31 @@ window.ATTIC = [
     title: "海岸，按下开始",
     text: [
       "这是掌机开机画面的像素插画。电线越过草坡，一直连到海边。",
-      "先用这张画做相册的封面。摄影作品稍后再放进来。"
+      "点一下上屏，小猫和开机提示渐渐隐去。同一片海铺满整个屏幕，云还在往前走。"
     ],
     image: "assets/coast.webp", alt: "蓝天、白云、草坡和向远处延伸的电线杆"
   }
+];
+
+// 每项可以填写 title、artist、cover（封面）、src（音频文件）或 url（原曲链接）。
+// 留空展示本站合成的试听段。封面和音频使用相对路径，如 assets/music/01.mp3。
+window.TRACKS = [];
+window.SIGNALS = {
+  neon:[
+    ['a','喂，*kkkh*，听得见吗？','天台的信号好一点。'],
+    ['b','收到了，*月球频道*。','这座城终于安静了一会儿。'],
+    ['c','*kkkh* 留了几段记忆。','趁天亮之前，挑一段看看？']
+  ],
+  tower:[
+    ['a','看，门上刻着 *kkkh*。','翻到下一页，看看是谁留下的？'],
+    ['b','*眼睛*，在这里是读的意思。','你想先读哪一卷？'],
+    ['c','风翻动了 *kkkh 的手记*。','第一张画的，原来是一片海。']
+  ]
+};
+window.GAMES = [
+  {title:'集合啦！动物森友会',en:'Animal Crossing: New Horizons',cover:'assets/coast.webp',theme:'attic',note:'珠光掌机 · 海岸小屋'},
+  {title:'赛博朋克 2077',en:'Cyberpunk 2077',cover:'assets/neon.webp',theme:'neon',note:'接入终端 · 月面信号'},
+  {title:'巴别塔圣歌',en:'Chants of Sennaar',cover:'assets/tower.webp',theme:'tower',note:'刻字石板 · 回声庭院'}
 ];
 
 // 每句两行，星号之间的短语会用粉色突出。

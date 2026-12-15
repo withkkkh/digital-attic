@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="attic">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -8,13 +8,22 @@
   <title>Digital Attic · 蔡玮晨的个人数字阁楼</title>
   <link rel="icon" href="assets/heart.svg">
   <link rel="stylesheet" href="style.css?v=8">
-  <link rel="stylesheet" href="coast.css?v=8">
-  <script defer src="content.js?v=4"></script>
-  <script defer src="app.js?v=8"></script>
-  <script defer src="greeting.js?v=7"></script>
+  <link rel="stylesheet" href="coast.css?v=9">
+  <link rel="stylesheet" href="games.css?v=9">
+  <link rel="stylesheet" href="works.css?v=9">
+  <link rel="stylesheet" href="music.css?v=9">
+  <link rel="stylesheet" href="rooms.css?v=9">
+  <script>try{const t=localStorage.getItem('attic-theme');if(['tower','neon'].includes(t))document.documentElement.dataset.theme=t}catch{}</script>
+  <script defer src="content.js?v=9"></script>
+  <script defer src="app.js?v=9"></script>
+  <script defer src="greeting.js?v=9"></script>
   <script defer src="weather.js?v=7"></script>
-  <script defer src="grass.js?v=8"></script>
-  <script defer src="coast.js?v=8"></script>
+  <script defer src="grass.js?v=9"></script>
+  <script defer src="coast.js?v=9"></script>
+  <script defer src="games.js?v=9"></script>
+  <script defer src="works.js?v=9"></script>
+  <script defer src="music.js?v=9"></script>
+  <script defer src="rooms.js?v=9"></script>
 </head>
 <body>
   <main class="journey">
@@ -65,8 +74,21 @@
         </div>
         <div id="keys"></div>
       </div>
-      <button class="disc" data-action="sound" aria-label="光碟，切换声音" aria-pressed="false"></button>
+      <button class="disc" data-room="music" aria-label="光盘，最近在听"><img alt="" src="assets/disc.webp"></button>
     </div>
+    <div class="realm">
+      <div class="artifact">
+        <button class="gate" aria-label="进入第二屏">
+          <span class="signal">● &nbsp; KKKH &nbsp; / &nbsp; LIVE</span>
+          <span class="gate-call"></span>
+          <span class="signal-id"></span>
+        </button>
+        <div class="seals"></div>
+        <button class="token" data-room="music" aria-label="打开音乐收藏"></button>
+      </div>
+      <div class="realm-type"><span class="realm-intro"></span><div>Digital<br><em>Attic</em></div><span class="realm-sign">蔡玮晨 &nbsp; / &nbsp; 个人数字阁楼</span></div>
+    </div>
+    <button class="disc-caption" data-room="music"><span>♫</span> 最近在听</button>
     <header>
       <button class="brand" data-action="home" aria-label="蔡玮晨，回到首页">
         <img src="assets/heart.svg" alt="">WEICHEN CAI <span>/</span> <span>蔡玮晨</span>
@@ -90,12 +112,15 @@
     <nav id="sections" aria-label="阁楼栏目"></nav>
     <canvas class="dust" aria-hidden="true"></canvas>
     </section>
-    <button class="dive" type="button" aria-label="往下滑，去海边">去海边 <span aria-hidden="true">⌄</span></button>
+    <nav class="quick" aria-label="个人收藏"></nav>
+    <button class="dive" type="button">去海边 <span aria-hidden="true">⌄</span></button>
     <section class="shore" aria-label="kkkh 的海边" inert>
       <div class="shore-head">
         <span class="signature"><img src="assets/heart.svg" alt="">kkkh</span>
         <button class="back" type="button"><b>B</b>返回书桌</button>
       </div>
+      <div class="far-view" aria-hidden="true"><div class="orb"></div><div class="skyline"></div></div>
+      <div class="station-title"></div>
       <h2 class="ribbon">
         <svg viewBox="0 0 540 140" aria-hidden="true">
           <path d="M7 59L95 42 99 120 17 136 34 96Z M533 59L445 42 441 120 523 136 506 96Z" fill="#3757aa"/>
@@ -108,7 +133,7 @@
       </h2>
       <div class="meeting">
         <button type="button" class="portrait" aria-label="再和珮琳打个招呼" title="再和珮琳打个招呼">
-          <img src="assets/cookie.webp?v=4" alt="">
+          <img src="assets/cookie.webp?v=4" alt=""><span class="avatar" aria-hidden="true"></span>
           <canvas width="768" height="864" aria-hidden="true"></canvas>
         </button>
         <div class="greeting">
@@ -131,6 +156,16 @@
       <article id="page"></article>
       <footer><button data-action="prev">← 上一栏</button><button data-action="menu">目录</button><button data-action="next">下一栏 →</button></footer>
     </div>
+  </dialog>
+  <dialog id="collection" aria-label="kkkh 的收藏">
+    <div class="collection-bar">
+      <button type="button" class="room-return">← <span>返回</span></button>
+      <nav aria-label="切换收藏"></nav>
+      <button type="button" class="restore" aria-label="恢复原版书桌">恢复原版</button>
+    </div>
+    <div id="workRoom" hidden></div>
+    <div id="musicRoom" hidden></div>
+    <div id="gameRoom" hidden></div>
   </dialog>
   <noscript>请启用 JavaScript 打开掌机档案。</noscript>
 </body>

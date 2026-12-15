@@ -72,7 +72,7 @@
     frame=requestAnimationFrame(tick);
   }
   function sync() {
-    const run=!document.hidden && !dialog.open && !reduced.matches;
+    const run=!document.hidden && !document.querySelector('dialog[open]') && !reduced.matches && document.documentElement.dataset.theme==='attic';
     if(run && !frame) {
       last=performance.now();
       draw(elapsed);
@@ -84,6 +84,8 @@
   }
   const observer=new MutationObserver(sync);
   observer.observe(dialog,{attributeFilter:['open']});
+  observer.observe(document.querySelector('#collection'),{attributeFilter:['open']});
+  observer.observe(document.documentElement,{attributeFilter:['data-theme']});
   reduced.addEventListener('change',sync);
   document.addEventListener('visibilitychange',sync);
   sync();

@@ -62,6 +62,9 @@ function select(i, tone=false) {
   const next = (i + files.length) % files.length;
   if (tone && index !== next) play([392 * 2**(next/12)]);
   index = next;
+  document.querySelectorAll('.seals button').forEach((el,k)=>el.setAttribute('aria-current',k===index));
+  const signal=document.querySelector('.signal-id');
+  if(signal)signal.textContent='0'+(index+1)+'  /  '+files[index].label;
   $('#folders').style.setProperty('--choice',index);
   document.querySelectorAll('[data-index]').forEach(el => {
     el.setAttribute('aria-current', Number(el.dataset.index) === index);
@@ -79,8 +82,8 @@ document.querySelectorAll('[data-index]').forEach(el => {
 function route() {
   const id = location.hash.slice(1);
   const i = files.findIndex(f => f.id === id);
-  const works = id === 'works';
-  const menu = id === 'index' || works;
+  if(['works','music','games'].includes(id)) return;
+  const menu = id === 'index';
   if (!menu && i < 0) {
     if (dialog.open) {
       const last = index;
@@ -94,10 +97,10 @@ function route() {
   const page = $('#page');
   $('footer').hidden = menu;
   if (menu) {
-    $('#path').textContent = works ? '✦  kkkh / WORKS' : '✦  ARCHIVE / INDEX';
-    page.innerHTML = '<h2 id="heading">' + (works?'翻翻作品':'阁楼目录') + '</h2><div class="list">' +
-      files.map((f,k) => `<a href="#${f.id}" data-index="${k}">${folder(f,k===0)} ${f.label}<small>${f.en} ↗</small></a>`).slice(works?1:0).join('') +
-      '</div>' + (works?'':'<p class="hint">左右键切换栏目，回车打开，Esc 返回。点光碟可开关按键音。</p>');
+    $('#path').textContent = '✦  kkkh / INDEX';
+    page.innerHTML = '<h2 id="heading">阁楼目录</h2><div class="list">' +
+      files.map((f,k) => `<a href="#${f.id}" data-index="${k}">${folder(f,k===0)} ${f.label}<small>${f.en} ↗</small></a>`).join('') +
+      '</div><p class="hint">左右键切换栏目，回车打开，Esc 返回。</p>';
   } else {
     select(i);
     const f = files[i];
@@ -127,6 +130,7 @@ function route() {
       page.append(palette);
     }
   }
+  page.insertAdjacentHTML('beforeend','<nav class="archive-links"><button data-room="works">作品选集 ↗</button><button data-room="music">最近在听 ↗</button><button data-room="games">游戏换肤 ↗</button></nav>');
   document.title = $('#heading').textContent + ' · Digital Attic';
   page.scrollTop = 0;
   if (!dialog.open) dialog.showModal();
@@ -153,12 +157,13 @@ function move(direction) {
 }
 const actions = {
   dive:()=>$('.dive').click(),
-  profile:()=>openFile('about'),works:()=>openFile('works'),
+  profile:()=>openFile('about'),works:()=>window.openCollection('works'),
   open:()=>openFile(files[index].id),menu:()=>openFile('index'),
   prev:()=>move(-1),next:()=>move(1),sound:toggleSound,
   home:()=>{select(0);play([523]);},close:closeFile
 };
 document.addEventListener('click',e => {
+  if ($('#collection').open) return;
   if (e.target === dialog) return closeFile();
   const target = e.target.closest('[data-action],[data-index]');
   if (!target || e.metaKey || e.ctrlKey) return;
@@ -170,6 +175,7 @@ document.addEventListener('click',e => {
 });
 dialog.addEventListener('cancel', e=>{e.preventDefault();closeFile();});
 document.addEventListener('keydown',e=>{
+  if ($('#collection').open) return;
   if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
   if (!dialog.open && (document.body.classList.contains('ashore') || $('.stage').inert)) return;
   if (['ArrowLeft','ArrowRight'].includes(e.key)) {

@@ -13,14 +13,33 @@
 
 ## 交互和布局
 
-- 可以点击栏目或屏幕文件夹。左右键切换，回车打开，Esc 返回。声音默认关闭，点右上角声波或光碟启用按键音。
-- 点掌机上屏、START 或「去海边」，也可以直接下滑，进入海岸。下屏文件夹和 A 键打开栏目。海边的「认识 kkkh」打开个人档案，「翻翻作品」打开其余四个栏目。上滑、按 B 或点「返回书桌」都能回到首页。
+- 点击栏目或屏幕文件夹。左右键切换，回车打开，Esc 返回。声音默认关闭。右上角控制按键音，左下角的光盘打开音乐。
+- 点掌机上屏、START 或「去海边」，也可以直接下滑，进入海岸。下屏文件夹和 A 键打开栏目。海边的「认识 kkkh」打开个人档案，「翻翻作品」打开作品选集。上滑、按 B 或点「返回书桌」都能回到首页。
 - `coast.js` 在滚动达到 56 像素后自动推进到海岸，耗时约一秒。上滑返回。系统开启减少动态效果时直接切换场景，同时停用角色动作与逐字显示。
 - 到海边或点击珮琳可以触发问候。编辑 `content.js` 末尾的 GREETINGS 即可改台词。动作有 wave、tilt、cheer 三种，相邻两次的动作不同。`greeting.js` 控制角色与对话，`coast.css` 控制第二屏样式。
 - 掌机上屏与全屏海岸复用同一组画布，`grass.js` 和 `weather.js` 共用一个时钟。草叶随风弯曲，云层分速漂移，海面波光起伏。`assets/weather.webp` 从上到下是固定前景、云层和高空小云。打开档案、切换到其他标签页或开启减少动态效果时背景停止绘制。
 - 珮琳待机时随机眨眼，点击可随时切换到招呼动作。待机眼睑和打招呼时的笑眼分别由 `greeting.js` 中的 `lid` 与 `closeEye` 绘制。
 - `style.css` 控制字体和场景定位。两张背景共用同一套掌机坐标，基准点位于转轴附近。重新渲染时如改变机位或开合角度，请同步调整 .console、.lcd、.upper 和 app.js 中的 keys。
 - `assets/desk.webp` 为横屏，`assets/pocket.webp` 为竖屏。源工程和未发布作品单独保存。
+
+## [最近在听](https://withkkkh.github.io/digital-attic/#music)
+
+在 `content.js` 中替换空的 `window.TRACKS` 数组。下例的路径需换成实际文件名。封面推荐横幅图片。只填 `url` 会转到音乐平台，填 `src` 可以站内播放。仅将有权公开的音频和图片放入仓库。
+
+```js
+window.TRACKS = [
+  { title: "歌名", artist: "歌手", cover: "assets/cover.webp", src: "assets/song.mp3" },
+  { title: "另一首", artist: "歌手", cover: "assets/cover2.webp", url: "https://example.com/song" }
+];
+```
+
+列表为空时，本站在浏览器中合成八段试听旋律。拖动或滚动唱片架，松手后自动对齐。点击中央盒或播放键收听，离开时可用迷你播放器暂停。底座来自 Blender 渲染，盒子用 CSS 透视旋转。
+
+## [游戏收藏](https://withkkkh.github.io/digital-attic/#games) 和 [作品选集](https://withkkkh.github.io/digital-attic/#works)
+
+- 在 `content.js` 的 `window.GAMES` 追加标题、封面、简介和对应主题。可复用 `attic`、`neon`、`tower`。新场景需要在 `rooms.js`、`rooms.css` 和各收藏页的样式中补上相应的交互与布局。个人致意设计与游戏发行方无关。
+- 收藏页共用同一份数据。切换场景后会返回上一页，浏览器记住选择。点「恢复原版」可切回珠光粉掌机。
+- 在 `works.js` 的 `entries` 里更新分工、作品介绍和成果页。配图按 `assets/work-作品编号.webp` 命名。VERSION X 是团队合作的网页，《7:55》展示的是软件团队作品的网页档案。
 
 ## 海边的设计参考
 

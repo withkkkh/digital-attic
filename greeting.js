@@ -135,7 +135,7 @@
     button.classList.remove('ready');
     if(!active || reduced.matches) return;
     idle=setTimeout(()=>{
-      if(document.hidden || document.querySelector('dialog').open) return rest();
+      if(document.hidden || document.querySelector('dialog[open]')) return rest();
       blink();
     },2200+Math.random()*3000);
   }
@@ -160,8 +160,9 @@
     cancelAnimationFrame(frame);
     clearTimeout(idle);
     button.classList.remove('blinking');
-    const options=window.GREETINGS.filter(g=>g[0]!==last);
-    const pool=options.length ? options : window.GREETINGS;
+    const signals=window.SIGNALS[document.documentElement.dataset.theme];
+    const options=(signals || window.GREETINGS).filter(g=>g[0]!==last);
+    const pool=options.length ? options : (signals || window.GREETINGS);
     const [kind,...lines]=pool[Math.floor(Math.random()*pool.length)];
     last=kind;
     const text=document.createDocumentFragment();
@@ -181,6 +182,11 @@
       });
     });
     message.replaceChildren(text);
+    if(signals){
+      button.classList.remove('ready');
+      if(!reduced.matches)button.querySelector('svg').animate([{transform:'scale(.74) rotate(-12deg)'},{transform:'none'}],{duration:380,easing:'ease-out'});
+      return;
+    }
     if(!reduced.matches && img.naturalWidth) gesture(kind);
     else rest();
   }

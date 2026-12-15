@@ -1,0 +1,117 @@
+/* The index and project pages keep their position across all three themes. */
+#workRoom{
+  --wk-ink:#4d3034;--wk-muted:#805963;--wk-paper:#fffaf0;--wk-accent:#a6385f;--wk-line:#9767554a;--wk-type:"Times New Roman","Songti SC",SimSun,serif;
+  width:100%;height:calc(100vh - 64px);height:calc(100dvh - 64px);overflow:auto;overscroll-behavior:contain;
+  background:linear-gradient(#fffbf0a8,#ffddd257),repeating-linear-gradient(90deg,#fff5ed4a 0 12px,transparent 12px 24px),repeating-linear-gradient(#fff9ed73 0 12px,transparent 12px 24px),#edccbc;
+  color:var(--wk-ink);font:400 16px/1.55 var(--sans);-webkit-text-stroke:0;
+}
+#workRoom[hidden]{display:none}
+#workRoom :focus-visible{outline:3px double var(--wk-accent);outline-offset:2px}
+#workRoom button,#workRoom a{transition:transform .18s,background-color .18s}
+#workRoom button:hover,#workRoom a:hover{transform:translateY(-2px)}
+.wk-wrap{width:min(1100px,91%);margin:auto;min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:clamp(22px,4vh,64px) 0 max(34px,env(safe-area-inset-bottom))}
+.wk-top,.wk-top h2,.wk-steps,.wk-id,.wk-visual figcaption,.wk-tabs{display:flex;align-items:center}
+.wk-top{justify-content:space-between;margin-bottom:clamp(20px,4vh,48px)}
+.wk-top h2{font-size:15px;letter-spacing:.12em;gap:18px;margin:0;color:var(--wk-accent)}
+.wk-top h2 span{color:var(--wk-ink);font:italic 400 clamp(44px,4.8vw,75px)/1 var(--wk-type);letter-spacing:-.065em}
+.wk-steps{gap:14px;font:700 14px var(--mono)}
+.wk-steps button{border:1px solid var(--wk-muted);width:45px;height:45px;border-radius:50%;font:22px Arial}
+.wk-steps button:hover{color:var(--wk-paper);background-color:var(--wk-ink)}
+.wk-shelf{display:flex;flex-direction:column}
+.wk-tabs{gap:5px;justify-content:flex-end;padding:0 2%}
+.wk-tabs button{background:#efd0c2;color:var(--wk-ink);font-weight:700;display:flex;align-items:center;justify-content:center;gap:12px;min-height:42px;padding:7px 23px 10px;border-radius:12px 12px 0 0;box-shadow:0 -1px 4px #70463024;margin-bottom:-4px}
+.wk-tabs button span{font:italic 20px var(--wk-type)}
+.wk-tabs button[aria-pressed=true]{background-color:var(--wk-accent);color:var(--wk-paper)}
+.wk-spread{display:grid;position:relative;grid-template-columns:1fr 1fr;border-radius:7px 12px 12px 7px;background:var(--wk-paper);box-shadow:0 3px 0 #d5c2ac,0 5px 0 #fbecd2,0 8px 0 #ad605c,0 18px 32px #6e423c38}
+.wk-spread:after{position:absolute;content:"";left:46%;top:0;bottom:0;width:8%;pointer-events:none;background:linear-gradient(90deg,transparent,#7c4b341a 46%,#9c725540 50%,#fffafa9c 53%,transparent 100%)}
+.wk-visual{display:grid;align-items:center;padding:clamp(28px,4vw,60px);background:linear-gradient(90deg,#fdede0,transparent)}
+.wk-visual figure{margin:0;position:relative;transform:rotate(-3deg);padding:11px;background:#fffefa;box-shadow:0 7px 15px #68332529,0 1px 3px #874d3833}
+.wk-visual figure:before{content:"";width:31%;height:clamp(24px,3vw,40px);position:absolute;left:35%;top:-4%;transform:rotate(6deg);background:repeating-linear-gradient(60deg,#ffd7dbbd 0 6px,#ffa7c0a1 6px 9px)}
+.wk-visual img{background:linear-gradient(145deg,#b5d3e5,#e7f5ff);display:block;object-fit:cover;aspect-ratio:1.33;width:100%}
+.wk-spread[data-item="exhibit"] img{object-fit:contain}
+.wk-spread[data-item="755"] img{object-fit:contain;background:#423124}
+.wk-visual figcaption{margin-top:10px;color:#674849;font:700 12px var(--mono);letter-spacing:.08em;justify-content:space-between}
+.wk-copy{align-self:center;padding:clamp(28px,4vw,60px) clamp(26px,5vw,75px)}
+.wk-id{font-weight:700;font-size:13px;color:var(--wk-accent);letter-spacing:.1em;gap:12px}
+.wk-id span{font:700 14px var(--mono);border-right:1px solid;padding-right:12px}
+.wk-copy h3{font:700 clamp(42px,4.5vw,69px)/1.12 var(--wk-type);letter-spacing:-.055em;margin:.34em 0 .24em}
+.wk-credit{color:var(--wk-muted);font-size:14px}
+.wk-copy p{line-height:1.95;letter-spacing:.02em;font-size:clamp(15px,1.15vw,19px);margin:1.35em 0 1.6em}
+.wk-copy a,.wk-copy button{display:inline-flex;font-weight:bold;min-height:46px;background:var(--wk-accent);color:var(--wk-paper);align-items:center;gap:26px;padding:9px 22px;border-radius:100px}
+.wk-copy :is(a,button) span{font-family:Arial}
+@media (prefers-reduced-motion:no-preference){
+  .wk-spread>*{animation:wkShow .3s ease-out}
+  @keyframes wkShow{from{opacity:.3;translate:0 7px}}
+}
+
+html[data-theme=neon] #workRoom{
+  --wk-ink:#eff6ff;--wk-accent:#fcf53d;--wk-paper:#071121;--wk-muted:#76e8f4;--wk-line:#76e8f459;--wk-type:var(--mono);
+  background:linear-gradient(90deg,#11465854 1px,transparent 1px) 0 0/48px 48px,linear-gradient(0deg,#11465854 1px,transparent 1px) 0 0/48px 48px,radial-gradient(ellipse at 60% 100%,#153654,#050a18);
+}
+html[data-theme=neon] .wk-top h2 span{font:bold clamp(30px,3.7vw,52px)/1 var(--mono);letter-spacing:-.05em;text-transform:uppercase;text-shadow:2px 1px #ff3582}
+html[data-theme=neon] .wk-steps button{border-radius:0;color:var(--wk-muted)}
+html[data-theme=neon] .wk-steps button:hover{background:#1f3761}
+html[data-theme=neon] .wk-tabs{align-items:stretch;padding:0;gap:3px}
+html[data-theme=neon] .wk-tabs button{flex:1;border-radius:0;border:1px solid var(--wk-line);color:var(--wk-muted);background:#091428;min-height:48px;margin:0}
+html[data-theme=neon] .wk-tabs button[aria-pressed=true]{background:var(--wk-accent);color:var(--wk-paper);clip-path:polygon(0 0,100% 0,100% 72%,94% 100%,0 100%)}
+html[data-theme=neon] .wk-spread{border:1px solid var(--wk-line);box-shadow:none;border-radius:0}
+html[data-theme=neon] .wk-spread:after{display:none}
+html[data-theme=neon] .wk-visual{background:#0b1a30;border:1px solid var(--wk-line);padding:clamp(14px,2vw,27px)}
+html[data-theme=neon] .wk-visual figure{background:#061222;box-shadow:none;transform:none;padding:0}
+html[data-theme=neon] .wk-visual figure:before{inset:0;width:100%;height:100%;transform:none;background:repeating-linear-gradient(transparent 0 3px,#07203920 3px 4px)}
+html[data-theme=neon] .wk-visual figcaption{color:var(--wk-muted)}
+html[data-theme=neon] .wk-copy :is(a,button){border-radius:0;clip-path:polygon(0 0,100% 0,100% 72%,91% 100%,0 100%)}
+html[data-theme=neon] .wk-copy h3{color:var(--wk-accent);font-family:var(--sans)}
+html[data-theme=neon] .wk-copy p{font-family:var(--mono)}
+@media(min-width:1060px){
+  html[data-theme=neon] .wk-shelf{flex-direction:row;gap:12px}
+  html[data-theme=neon] .wk-tabs{width:21%;flex:none;justify-content:flex-start;flex-direction:column}
+  html[data-theme=neon] .wk-tabs button{flex:none;justify-content:flex-start;min-height:64px}
+  html[data-theme=neon] .wk-copy{padding:44px 34px}
+}
+
+html[data-theme=tower] #workRoom{
+  --wk-paper:#f5e5c7;--wk-ink:#553321;--wk-muted:#834e35;--wk-accent:#9e4026;
+  background:radial-gradient(circle at 18% 55%,#f7db9e 0 12%,transparent 12.1%),linear-gradient(155deg,#f6d49e 5%,#d9986f 75%,#a4573c);
+}
+html[data-theme=tower] .wk-top{border-bottom:1px solid var(--wk-muted);padding-bottom:16px}
+html[data-theme=tower] .wk-tabs button{border-radius:23px 23px 0 0;background:#f4d5a5;box-shadow:none}
+html[data-theme=tower] .wk-tabs button[aria-pressed=true]{background:#773f2e}
+html[data-theme=tower] .wk-spread{border:1px solid #773f2e;border-bottom-width:5px;border-radius:0;box-shadow:0 5px #f4d5a5,0 12px #834e35}
+html[data-theme=tower] .wk-spread:after{width:1px;left:50%;background:#bb905f69}
+html[data-theme=tower] .wk-visual{background:#deb97c;padding:clamp(35px,3.6vw,52px)}
+html[data-theme=tower] .wk-visual figure{transform:none;background:#f4d5a5;box-shadow:0 0 0 3px #87452c,0 0 0 8px #f6dfb1,0 0 0 9px #87452c;padding:0;border-radius:100% 100% 0 0 / 92% 92% 0 0;overflow:hidden}
+html[data-theme=tower] .wk-visual figure:before{display:none}
+html[data-theme=tower] .wk-spread[data-item="755"] img{padding-top:15%}
+html[data-theme=tower] .wk-visual figcaption{padding:2px 16px 12px}
+html[data-theme=tower] .wk-copy :is(a,button){border-radius:0}
+html[data-theme=tower] .wk-copy h3{font-weight:400}
+@media(max-width:760px) {
+  .wk-wrap{width:min(92%,490px);padding-top:21px}
+  .wk-top{margin-bottom:17px}
+  .wk-top h2{gap:0;font-size:0}
+  .wk-top h2 span{font-size:clamp(29px,8.3vw,39px)}
+  html[data-theme=neon] .wk-top h2 span{font-size:clamp(19px,6.2vw,29px)}
+  .wk-steps{gap:4px;font-size:11px}
+  .wk-steps button{width:34px;height:34px;font-size:17px}
+  .wk-tabs{padding:0 2px;justify-content:center;gap:3px}
+  .wk-tabs button{padding:6px 4px 10px;gap:4px;flex:1;white-space:nowrap;font-size:clamp(12px,3.4vw,15px)}
+  .wk-tabs button span{font-size:14px}
+  html[data-theme=neon] .wk-tabs button{min-height:42px;padding:6px}
+  .wk-spread{grid-template-columns:1fr}
+  .wk-spread:after{display:none}
+  .wk-visual,html[data-theme=tower] .wk-visual{padding:23px 26px 15px}
+  .wk-visual figure{padding:7px;transform:rotate(-1deg)}
+  .wk-visual figure:before{height:21px}
+  .wk-visual img{height:clamp(145px,26vh,268px);aspect-ratio:auto}
+  .wk-visual figcaption{font-size:10px;margin-top:6px}
+  .wk-copy{padding:17px 23px 22px}
+  .wk-copy h3{font-size:36px}
+  .wk-copy p{font-size:14px;line-height:1.75;margin:12px 0 15px}
+  .wk-id,.wk-credit{font-size:12px}
+  .wk-copy a,.wk-copy button{min-height:42px;font-size:14px}
+  html[data-theme=tower] .wk-visual figcaption{padding:0 12px 7px}
+}
+@media(max-width:370px){
+  .wk-steps span,.wk-tabs button span{display:none}
+}

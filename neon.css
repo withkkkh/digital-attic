@@ -1,0 +1,242 @@
+/* One physical scene, with only the terminal moving into the street. */
+#neon-stage,.nc-audio {display:none}
+html[data-theme=neon] .view {
+  --sulphur:#fff400;
+  --signal-red:#ff4052;
+  --frame-space:max(3.2vw,env(safe-area-inset-left));
+  --deck-width:min(67.5vw,111dvh);
+  --mark-width:min(35vw,66dvh);
+  --figure:clamp(14px,min(1.55vw,2.7dvh),36px);
+  --typeface:Arial,"Microsoft YaHei","PingFang SC",sans-serif;
+}
+html[data-theme=neon] #neon-stage:not([hidden]) {
+  position:absolute;inset:0;display:block;isolation:isolate;overflow:hidden;
+  color:#fff;background:#090d15;font-family:var(--typeface);
+}
+html[data-theme=neon] :is(.stage #sections,.stage .disc-caption,.stage .realm) {display:none}
+html[data-theme=neon] .nc-workshop {
+  position:absolute;inset:0;
+  background:url(assets/nc-workshop.webp) center top/100% 100% no-repeat;
+}
+.nc-rain {
+  position:absolute;top:0;left:0;width:100%;height:30%;
+  clip-path:polygon(0 0,100% 0,100% 98%,0 41%);pointer-events:none;
+}
+.nc-workshop:before,.nc-workshop:after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+}
+.nc-workshop:before {
+  background:radial-gradient(ellipse 40% 32% at 31% 6%,#078afa44,transparent 68%),
+    radial-gradient(ellipse 20% 50% at 94% 27%,#f7257544,transparent 88%);
+  mix-blend-mode:screen;opacity:0;
+}
+.nc-workshop:after {
+  background:linear-gradient(180deg,#02051080,transparent 14% 78%,#03050a85),
+    radial-gradient(ellipse 36% 39% at 18% 49%,#05060d85,transparent);
+}
+#deckCamera {position:absolute;inset:0;transform-origin:0 0;pointer-events:none}
+#nightDeck {
+  position:absolute;right:calc(-.039 * var(--deck-width));top:calc(48% - var(--deck-width) * .416667);
+  width:var(--deck-width);aspect-ratio:6/5;pointer-events:auto;
+}
+.nc-headline {
+  position:absolute;left:5.5%;top:calc(48% - var(--mark-width) * .315);
+  width:var(--mark-width);pointer-events:none;
+}
+.nc-title {
+  position:relative;inset:auto;font:inherit;width:100%;aspect-ratio:828/351;
+  filter:drop-shadow(0 4px 6px #0006);
+}
+html[data-theme=neon] :is(.nc-title,.nc-title:before,.nc-title:after) {
+  background:url(assets/nc-title.svg) center/100% 100% no-repeat;
+}
+.nc-title:before,.nc-title:after {content:"";position:absolute;inset:0;opacity:0}
+.nc-title:before {filter:hue-rotate(119deg)}
+.nc-title:after {filter:hue-rotate(-77deg)}
+.nc-headline p {
+  display:flex;align-items:center;gap:.58em;margin:.55em 0 0 12.5%;font:700 var(--figure)/1.28 var(--typeface);
+  letter-spacing:.21em;text-shadow:0 2px 4px #02050c;
+}
+.nc-headline p:before,.nc-headline p:after {content:"";display:block;background:var(--sulphur);transform:skewX(-17deg)}
+.nc-headline p:before {width:.2em;height:1.04em}
+.nc-headline p:after {width:3.35em;height:2px}
+
+/* Top hardware switches. The accessible native buttons are shared by every theme. */
+html[data-theme=neon] .stage header,html[data-theme=neon] .shore .shore-head {
+  inset:max(2.55dvh,env(safe-area-inset-top)) var(--frame-space) auto;
+  color:white;pointer-events:none;text-shadow:0 1px 7px #000;
+  font:700 clamp(14px,min(1.43vw,2.55dvh),30px) var(--typeface);-webkit-text-stroke:0;
+}
+html[data-theme=neon] .view :is(header button,.shore-head button) {pointer-events:auto}
+html[data-theme=neon] .stage .brand {
+  position:relative;gap:.46em;height:2em;letter-spacing:-.024em;
+  color:white;text-shadow:0 1px 6px #06091b;
+}
+html[data-theme=neon] .brand span {display:inline;font-weight:700;letter-spacing:.04em}
+html[data-theme=neon] .brand:after {
+  content:"";display:block;position:absolute;top:100%;left:0;width:61%;height:.23em;
+  background:linear-gradient(white 0 0) left bottom/66% 30% no-repeat,
+    repeating-linear-gradient(-50deg,#fff 0 .12em,transparent .15em .23em) right bottom/31% 100% no-repeat;
+}
+html[data-theme=neon] .tools {gap:.52em;padding:0;color:white;background:none;box-shadow:none}
+html[data-theme=neon] .tools :is(.wave,#sound,[aria-pressed=true] .audio-off,[aria-pressed=false] .audio-on) {display:none}
+html[data-theme=neon] .tools :is(button,.hamburger) {
+  width:2em;min-width:42px;height:2em;min-height:42px;justify-content:center;align-items:center;
+  font:inherit;gap:.21em;filter:drop-shadow(0 2px 4px #0008);
+}
+html[data-theme=neon] .nc-audio {display:block;width:1.45em;min-width:24px}
+html[data-theme=neon] .tools:before {content:"";width:1px;height:1.05em;order:1;background:#fff9}
+html[data-theme=neon] .tools .hamburger {order:2}
+html[data-theme=neon] .hamburger i {width:1.18em;min-width:19px;height:.124em;min-height:2px}
+html[data-theme=neon] .hamburger:after {content:"";width:1.18em;min-width:19px;height:.124em;min-height:2px;background:currentColor}
+html[data-theme=neon] .stage header button:is(:focus-visible,:hover) {color:var(--sulphur)}
+
+/* Keep a single distinct action under the title, as well as a live screen. */
+html[data-theme=neon] .view .dive {
+  bottom:auto;right:auto;left:calc(5.5% + var(--mark-width) * .11);top:calc(48% + var(--mark-width) * .255);
+  transform:none;isolation:isolate;color:#080a0e;background:transparent!important;
+  font:900 calc(var(--figure) * 1.16)/1 var(--typeface);letter-spacing:.065em;
+  min-height:40px;height:2.42em;padding:0 1.24em 0 1.12em;border:0;gap:.92em;
+  backdrop-filter:none;clip-path:none;-webkit-text-stroke:.025em currentColor;
+}
+html[data-theme=neon] .view .dive:before {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(var(--sulphur),var(--sulphur)) top left/100% 92% no-repeat,
+    repeating-linear-gradient(-46deg,var(--sulphur) 0 .19em,transparent .21em .31em) right bottom/24% 9% no-repeat,
+    linear-gradient(var(--sulphur),var(--sulphur)) bottom left/76% 4% no-repeat;
+  clip-path:polygon(0 82%,6% 0,35% 0,36% 5%,91% 5%,100% 39%,89% 100%,34% 100%,33% 97%,28% 97%,27% 100%,5% 100%);
+}
+html[data-theme=neon] .view .dive:is(:hover,:focus-visible) {color:#060809!important;--sulphur:#4efaff}
+html[data-theme=neon] .dive span {
+  width:.95em;height:.62em;font:inherit;color:transparent;line-height:0;overflow:hidden;margin:0;
+  background:#080a0e;clip-path:polygon(0 0,20% 0,52% 50%,20% 100%,0 100%,30% 50%,0 0,40% 0,61% 0,95% 50%,61% 100%,40% 100%,72% 50%,40% 0);
+  transition:transform .21s;
+}
+html[data-theme=neon] .dive:hover span {transform:translateX(.15em)}
+
+/* A turntable at the edge of the desk is the third collection shortcut. */
+.nc-disc {
+  position:absolute;display:flex;align-items:center;left:calc(-.2 * min(23vw,42dvh));bottom:-2.4%;
+  height:min(29dvh,16vw);font:700 var(--figure)/1.32 var(--typeface);
+  letter-spacing:.11em;text-shadow:0 2px 4px #000;
+}
+html[data-theme=neon] .nc-drive {
+  display:block;height:100%;aspect-ratio:640/479;
+  background:url(assets/nc-disc.webp) center/contain no-repeat;
+  filter:drop-shadow(.1em .35em .5em #000b);transform:rotate(-6deg);
+  transition:transform .41s cubic-bezier(.15,.8,.3,1);
+}
+.nc-track {position:relative;text-align:left;margin:1em 0 0 -.5em;white-space:nowrap}
+.nc-track:before {
+  content:"";display:inline-block;margin-right:.52em;width:.61em;height:.78em;
+  clip-path:polygon(0 0,100% 50%,0 100%);background:white;opacity:.8;
+}
+.nc-track i {display:flex;align-items:center;justify-content:space-between;height:1em;margin-top:.28em}
+.nc-track b {width:1.7%;background:#50fafc;border-radius:.08em}
+.nc-disc:is(:hover,:focus-visible) {color:var(--sulphur)}
+.nc-disc:is(:hover,:focus-visible) .nc-drive {transform:rotate(-10deg) translateY(-3%) scale(1.04)}
+.nc-disc:active .nc-drive {transform:rotate(-4deg) scale(.97)}
+html[data-theme=neon] .view .quick {
+  --tabs:var(--sulphur);
+  top:auto;bottom:max(5.2%,env(safe-area-inset-bottom));left:auto;right:var(--frame-space);
+  padding:0;gap:2.6em;background:none;clip-path:none;border:0;transform:none;backdrop-filter:none;
+  color:white;font:700 calc(var(--figure) * 1.1)/1 var(--typeface);
+}
+html[data-theme=neon] .view .quick :is(svg,[data-room=music]) {display:none}
+html[data-theme=neon] .view .quick button {
+  position:relative;padding:0 .93em .16em;min-height:42px;height:1.97em;
+  font:inherit;letter-spacing:.06em;transform:skew(-8deg);text-shadow:0 2px 6px #000;
+}
+html[data-theme=neon] .quick button:after {
+  content:"";position:absolute;bottom:0;left:0;right:0;height:.5em;background:var(--tabs);
+  clip-path:polygon(0 100%,4% 18%,12% 18%,9% 79%,85% 79%,88% 64%,100% 64%,97% 100%);
+}
+html[data-theme=neon] .quick button:last-child:after {clip-path:polygon(0 100%,2% 80%,93% 80%,98% 0,100% 0,95% 100%)}
+html[data-theme=neon] .quick:before {
+  content:"";position:absolute;top:12%;left:calc(50% - 1.04em);height:78%;width:.115em;
+  background:var(--tabs);transform:skew(-32deg);
+}
+html[data-theme=neon] .view .quick button:is(:hover,:focus-visible) {background:none!important;color:var(--tabs)!important}
+html[data-theme=neon] .ashore .view .quick {--tabs:var(--signal-red);font-size:calc(var(--figure) * .85);bottom:max(3.8%,env(safe-area-inset-bottom))}
+html[data-theme=neon] .shore .shore-head {top:max(1.8%,env(safe-area-inset-top))}
+html[data-theme=neon] .shore .signature {color:#fff;font:700 1em var(--typeface);text-shadow:0 2px 5px #000}
+html[data-theme=neon] .shore .signature:after {content:"";width:.16em;height:1em;background:var(--signal-red);transform:skew(-14deg)}
+html[data-theme=neon] .shore .back {
+  gap:.6em;border:0;clip-path:none;background:transparent;color:#fff;min-height:40px;
+  padding:0;font:500 .88em var(--typeface);text-shadow:0 2px 5px #000;
+}
+html[data-theme=neon] .shore .back b {
+  position:relative;border-radius:.24em;color:var(--signal-red)!important;
+  background:#100e14a8!important;border:.09em solid var(--signal-red);font:700 .85em var(--typeface);
+}
+html[data-theme=neon] .shore .back:is(:hover,:focus-visible) {color:var(--signal-red)!important;background:transparent!important}
+html[data-theme=neon] .music-mini {right:50%;bottom:3dvh;top:auto;transform:translateX(50%);font-family:var(--type);border-radius:0}
+html[data-theme=neon] .ashore .music-mini {left:auto;right:var(--frame-space);transform:none;bottom:auto;top:11%}
+
+html[data-theme=neon] .view:has(.moving) .shore {opacity:clamp(0,(var(--journey) - .84) * 6.25,1)}
+html[data-theme=neon] .moving #deckCamera {will-change:transform}
+html[data-theme=neon] .moving :is(.nc-disc,.nc-headline) {opacity:var(--ink-alpha)}
+html[data-theme=neon] .moving .nc-workshop {
+  transform-origin:68% 46%;transform:scale(calc(1 + var(--journey)*var(--journey)*1.65));
+}
+@media (prefers-reduced-motion:no-preference) {
+  .nc-running .nc-workshop:before {animation:nc-neon 8.4s infinite}
+  .nc-running .nc-title:before {animation:nc-fault 7.3s 1.5s steps(1) infinite}
+  .nc-running .nc-title:after {animation:nc-fault 7.3s 1.56s steps(1) reverse infinite}
+  .nc-running .nc-track b {animation:nc-amp .73s infinite alternate ease-in-out}
+  .nc-running .nc-disc:hover .nc-track b {animation-duration:.24s}
+}
+@keyframes nc-fault {
+  0%,3.2%,63.9%,65.4%,100% {opacity:0}
+  .5% {opacity:.95;transform:translateX(1.6%);clip-path:inset(25% 0 68% 0)}
+  1.8% {opacity:.85;transform:translateX(-2.7%);clip-path:inset(63% 0 33% 0)}
+  64% {opacity:.87;transform:translateX(-1.3%);clip-path:inset(41% 0 57% 0)}
+}
+@keyframes nc-amp {0%,100%{transform:scaleY(.33)}45%{transform:scaleY(1.02)}65%{transform:scaleY(.61)}}
+@keyframes nc-neon {0%,31%,34%,92%,100%{opacity:.06}20%,32%,35%,56%,85%{opacity:.85}70%{opacity:.22}}
+
+/* Square tablets and phones stack the same objects. */
+@media (max-aspect-ratio:1/1) {
+  html[data-theme=neon] .view {
+    --frame-space:max(5vw,env(safe-area-inset-left));--figure:clamp(14px,min(4.35vw,2.1dvh),25px);
+    --deck-width:min(114vw,56dvh);--mark-width:min(79vw,39dvh);
+  }
+  html[data-theme=neon] .nc-workshop {background-size:auto 100%;background-position:48% top}
+  .nc-rain {clip-path:polygon(0 0,100% 0,100% 79%,0 63%)}
+  .nc-headline {left:50%;transform:translateX(-50%);top:max(8%,calc(env(safe-area-inset-top) + 53px))}
+  .nc-headline p {justify-content:center;margin:.41em 0 0;font-size:calc(var(--figure) * .88)}
+  .nc-headline p:before,.nc-headline p:after {width:1.95em;height:1.5px}
+  #nightDeck {right:auto;left:calc(50% - var(--deck-width) * .5);top:calc(52% - var(--deck-width) * .416667)}
+  html[data-theme=neon] .view .dive {
+    top:77%;left:50%;transform:translate(-50%,-8%);min-height:41px;font-size:calc(var(--figure)*1.13)
+  }
+  html[data-theme=neon] .stage header,html[data-theme=neon] .shore .shore-head {top:max(1.6%,env(safe-area-inset-top));font-size:var(--figure)}
+  html[data-theme=neon] .brand:after {height:3px}
+  html[data-theme=neon] .tools {gap:1px}
+  html[data-theme=neon] .view .quick,html[data-theme=neon] .ashore .view .quick {
+    gap:1.45em;font-size:var(--figure);bottom:max(2.65%,env(safe-area-inset-bottom));
+  }
+  html[data-theme=neon] .view .quick button {padding:.15em .23em 0}
+  html[data-theme=neon] .quick:before {left:calc(50% - 1.1em);top:29%;height:49%}
+  .nc-disc {height:min(17vw,11dvh);bottom:max(1.7%,env(safe-area-inset-bottom));left:-5vw}
+  .nc-track {margin:0 0 0 -.6em;font-size:calc(.89 * var(--figure))}
+  html[data-theme=neon] body:has(.music-mini:not([hidden])) .nc-disc {visibility:hidden}
+  html[data-theme=neon] .music-mini {bottom:max(2.6%,env(safe-area-inset-bottom));left:2%;right:auto;transform:none}
+  html[data-theme=neon] .music-mini span {max-width:17vw}
+  html[data-theme=neon] .ashore .music-mini {left:auto;right:3%;top:max(10%,63px)}
+}
+@media (max-height:540px) and (orientation:landscape) {
+  html[data-theme=neon] .stage header,html[data-theme=neon] .shore .shore-head {top:max(1.2%,env(safe-area-inset-top))}
+  html[data-theme=neon] .view .quick,html[data-theme=neon] .ashore .view .quick {bottom:2%;gap:2em;font-size:14px}
+  html[data-theme=neon] .quick button {height:38px;padding:0 .4em}
+  html[data-theme=neon] .view .dive {font-size:15px;min-height:36px}
+  html[data-theme=neon] .tools {gap:0}
+  html[data-theme=neon] .music-mini {bottom:2%;font-size:11px}
+  html[data-theme=neon] .music-mini span {max-width:14vw}
+  html[data-theme=neon] .ashore .music-mini {top:15%}
+}
+@media (min-aspect-ratio:21/10) {
+  html[data-theme=neon] .view {--mark-width:79dvh}
+  .nc-headline {left:calc(50% - 83dvh)}
+  html[data-theme=neon] .view .dive {left:calc(50% - 74dvh)}
+}

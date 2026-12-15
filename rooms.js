@@ -24,7 +24,7 @@
   $('.skyline').innerHTML=Array.from({length:36},(_,i)=>'<i style="--n:'+i+';height:'+(25+Math.floor(57*(Math.sin(i*59)+1)/2))+'%"></i>').join('');
   const themes={
     attic:['去海边','返回书桌','','','珮琳',''],
-    neon:['接入信号','返回终端','DA—09  //  PERSONAL TERMINAL','LINK  ↗','KK / 09','LUNAR LINK'],
+    neon:['接入夜之城','返回终端','','','V','夜之城 · 通讯'],
     tower:['穿过拱门','返回石台','◇　卷 一　·　藏 书 室　◇','入  塔','守门人','回 声 庭 院']
   };
   let room=null, previous=null, savedTitle='', switching=false;
@@ -105,11 +105,16 @@
     $('.shore').setAttribute('aria-label',title || 'kkkh 的海边');
     $('.gate').setAttribute('aria-label',to);
     $('.speaker').textContent=speaker;
+    const replies = theme==='neon' ? ['说说 kkkh 吧。','我想看看作品。'] : ['认识 kkkh','翻翻作品'];
+    document.querySelectorAll('.responses button').forEach((button,i)=>{
+      button.lastChild.textContent=replies[i];
+    });
     $('.avatar').innerHTML=icon(theme==='tower'?glyphs[3]:glyphs[0]);
-    $('.portrait').setAttribute('aria-label','再和'+speaker+'打个招呼');
+    $('.portrait').setAttribute('aria-label',theme==='neon'?'再和瓦莱莉通话':'再和'+speaker+'打个招呼');
     $('.portrait').title=$('.portrait').getAttribute('aria-label');
     $('.restore').hidden=theme==='attic';
     if(document.body.classList.contains('ashore'))window.coastGreeting(true);
+    if(dialog.open && location.hash==='#about')route();
     select(index);
     window.dispatchEvent(new Event('resize'));
   }
@@ -117,7 +122,9 @@
     if(!Object.hasOwn(themes,theme)||switching)return;
     switching=true;
     const target=room==='games'?previous:room;
-    if(theme!=='attic'){
+    if(theme==='neon'){
+      await window.nightCity.preload();
+    } else if(theme!=='attic'){
       const img=new Image();img.src='assets/'+theme+'.webp';
       await img.decode().catch(()=>{});
     }

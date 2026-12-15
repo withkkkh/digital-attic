@@ -2,6 +2,8 @@
 
 [打开网页](https://withkkkh.github.io/digital-attic/)
 
+[夜之城终端](https://withkkkh.github.io/digital-attic/?theme=neon) · [音乐收藏](https://withkkkh.github.io/digital-attic/#music) · [作品](https://withkkkh.github.io/digital-attic/#works)
+
 这是一个静态个人站。Blender 为横屏和竖屏分别渲染了桌面，网页负责标题、掌机触控、声音和档案窗。无需安装依赖或运行构建工具。
 
 ## 更新内容
@@ -12,6 +14,10 @@
 4. 发布前可在本地直接打开 `index.html` 检查，或在仓库目录运行 `python -m http.server 8080 --bind 127.0.0.1`。GitHub Pages 使用 main 分支根目录。
 
 ## 交互和布局
+
+- 「游戏收藏」里选《赛博朋克 2077》，五个栏目在接入终端的物理键上。横向拖动机身可观察厚度。点击屏幕或「接入夜之城」，也可以轻轻下滑。按 B 或上滑退回终端。
+- 通话中，点头像换一句话。鼠标悬停或在选项上按上下键切换，按 F 或点击确认。肖像是独立静态插画，信号波形和街景天气单独运行。系统开启减少动态效果时，镜头跳转且停播持续动效。
+- 分享时可以在路径后加 `?theme=neon`、`?theme=tower` 或 `?theme=attic`，也可以接上 `#works`、`#music` 等地址。主题会保存到当前浏览器，点「恢复原版」可回到珠光粉掌机。
 
 - 点击栏目或屏幕文件夹。左右键切换，回车打开，Esc 返回。声音默认关闭。右上角控制按键音，左下角的光盘打开音乐。
 - 点掌机上屏、START 或「去海边」，也可以直接下滑，进入海岸。下屏文件夹和 A 键打开栏目。海边的「认识 kkkh」打开个人档案，「翻翻作品」打开作品选集。上滑、按 B 或点「返回书桌」都能回到首页。
@@ -42,6 +48,10 @@ window.TRACKS = [
 - 在 `content.js` 的 `window.GAMES` 追加标题、封面、简介和对应主题。可复用 `attic`、`neon`、`tower`。新场景需要在 `rooms.js`、`rooms.css` 和各收藏页的样式中补上相应的交互与布局。个人致意设计与游戏发行方无关。
 - 收藏页共用同一份数据。切换场景后会返回上一页，浏览器记住选择。点「恢复原版」可切回珠光粉掌机。
 - 在 `works.js` 的 `entries` 里更新分工、作品介绍和成果页。配图按 `assets/work-作品编号.webp` 命名。VERSION X 是团队合作的网页，《7:55》展示的是软件团队作品的网页档案。
+
+## 终端的设计参考
+
+终端和唱机以个人数字阁楼的原有功能为出发点。终端外壳参考[星海贝 Pulse 联名系列](https://store.hiby.com/products/hiby-digital-cyberpunk-2077-pulse)的缎面材质。字标为 Digital Attic 单独绘制，通话和选项参考[游戏界面的排版](https://interfaceingame.com/screenshots/cyberpunk-2077-call/)。街景是夜之城主题的创作，瓦莱莉为静态同人肖像。两者均为生成式图像。角色与游戏的相关权利属于原权利方，本个人网站与 CD PROJEKT RED 无关联。
 
 ## 海边的设计参考
 

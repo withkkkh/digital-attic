@@ -184,7 +184,9 @@
     message.replaceChildren(text);
     if(signals){
       button.classList.remove('ready');
-      if(!reduced.matches)button.querySelector('svg').animate([{transform:'scale(.74) rotate(-12deg)'},{transform:'none'}],{duration:380,easing:'ease-out'});
+      if(!reduced.matches && document.documentElement.dataset.theme==='tower') {
+        button.querySelector('.avatar svg').animate([{transform:'scale(.74) rotate(-12deg)'},{transform:'none'}],{duration:380,easing:'ease-out'});
+      }
       return;
     }
     if(!reduced.matches && img.naturalWidth) gesture(kind);

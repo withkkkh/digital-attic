@@ -71,6 +71,7 @@ function select(i, tone=false) {
   });
   $('#counter').textContent = '0' + (index+1) + ' / 0' + files.length;
   $('#selected').textContent = files[index].label;
+  document.dispatchEvent(new CustomEvent('attic-select',{detail:{index}}));
 }
 
 document.querySelectorAll('[data-index]').forEach(el => {
@@ -107,15 +108,18 @@ function route() {
     $('#path').textContent = '0' + (i+1) + ' / ' + f.en + '　' + f.label;
     page.innerHTML = '<h2 id="heading"></h2>';
     $('#heading').textContent = f.title;
-    for (const text of f.text) {
+    const edition = document.documentElement.dataset.theme==='neon' && f.neon;
+    const paragraphs = edition ? [f.text[0],edition.description] : f.text;
+    for (const text of paragraphs) {
       const p = document.createElement('p');
       p.textContent = text;
       page.append(p);
     }
-    if (f.image) {
+    const picture = edition || f;
+    if (picture.image) {
       const img = new Image();
-      img.alt = f.alt;
-      img.src = f.image;
+      img.alt = picture.alt;
+      img.src = picture.image;
       page.append(img);
     }
     if (f.palette) {

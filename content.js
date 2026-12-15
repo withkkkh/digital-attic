@@ -8,6 +8,10 @@ window.ATTIC = [
       "我在浙江大学管理学院读智能财务，也在启真交叉学科创新创业实验室做运营，负责宣传与设计。",
       "这个小阁楼用来收集我的项目、设计和影像。桌上这台粉色掌机，装着五个可以翻看的文件夹。"
     ],
+    neon: {
+      description: "我把项目、设计和影像收在这间数字阁楼里。终端上有五枚按键，每一枚都能打开一份档案。",
+      image: "assets/nc-street.webp", alt: "雨夜的城市街口，列车正经过高架桥"
+    },
     image: "assets/sky.webp", alt: "掌机里的夏日海岸与 ASCII 小猫"
   },
   {
@@ -51,9 +55,10 @@ window.ATTIC = [
 window.TRACKS = [];
 window.SIGNALS = {
   neon:[
-    ['a','喂，*kkkh*，听得见吗？','天台的信号好一点。'],
-    ['b','收到了，*月球频道*。','这座城终于安静了一会儿。'],
-    ['c','*kkkh* 留了几段记忆。','趁天亮之前，挑一段看看？']
+    ['a','喂，我是 *V*。你找 kkkh？','我这儿有份档案，还有几件作品。'],
+    ['b','车刚过去，有点吵。','你刚才问 *kkkh* 做过什么来着？'],
+    ['c','收到一段标着《7:55》的记录。','*kkkh* 把它收在作品里了。'],
+    ['d','夜之城这么大，你倒挺会找。','这儿就是 *kkkh* 的数字阁楼。']
   ],
   tower:[
     ['a','看，门上刻着 *kkkh*。','翻到下一页，看看是谁留下的？'],
@@ -63,7 +68,7 @@ window.SIGNALS = {
 };
 window.GAMES = [
   {title:'集合啦！动物森友会',en:'Animal Crossing: New Horizons',cover:'assets/coast.webp',theme:'attic',note:'珠光掌机 · 海岸小屋'},
-  {title:'赛博朋克 2077',en:'Cyberpunk 2077',cover:'assets/neon.webp',theme:'neon',note:'接入终端 · 月面信号'},
+  {title:'赛博朋克 2077',en:'Cyberpunk 2077',cover:'assets/nc-street.webp',theme:'neon',note:'夜之城 · 接入终端'},
   {title:'巴别塔圣歌',en:'Chants of Sennaar',cover:'assets/tower.webp',theme:'tower',note:'刻字石板 · 回声庭院'}
 ];
 

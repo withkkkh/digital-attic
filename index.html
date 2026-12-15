@@ -12,19 +12,41 @@
   <link rel="stylesheet" href="games.css?v=9">
   <link rel="stylesheet" href="works.css?v=9">
   <link rel="stylesheet" href="music.css?v=10">
-  <link rel="stylesheet" href="rooms.css?v=9">
-  <script>try{const t=localStorage.getItem('attic-theme');if(['tower','neon'].includes(t))document.documentElement.dataset.theme=t}catch{}</script>
-  <script defer src="content.js?v=9"></script>
-  <script defer src="app.js?v=9"></script>
-  <script defer src="greeting.js?v=9"></script>
+  <link rel="stylesheet" href="rooms.css?v=11">
+  <link rel="stylesheet" href="neon.css?v=11">
+  <link rel="stylesheet" href="deck.css?v=11">
+  <link rel="stylesheet" href="call.css?v=11">
+  <script>
+    (() => {
+      const url = new URL(location.href), theme = url.searchParams.get('theme');
+      const valid = name => ['attic','tower','neon'].includes(name);
+      if (valid(theme)) {
+        document.documentElement.dataset.theme = theme;
+        try { localStorage.setItem('attic-theme',theme) } catch {}
+        url.searchParams.delete('theme');
+        try { history.replaceState(history.state,'',url) } catch {}
+      } else {
+        try {
+          const saved = localStorage.getItem('attic-theme');
+          if (valid(saved)) document.documentElement.dataset.theme = saved;
+        } catch {}
+      }
+    })();
+  </script>
+  <script defer src="content.js?v=11"></script>
+  <script defer src="app.js?v=11"></script>
+  <script defer src="greeting.js?v=11"></script>
   <script defer src="weather.js?v=7"></script>
   <script defer src="grass.js?v=9"></script>
-  <script defer src="coast.js?v=9"></script>
+  <script defer src="neon.js?v=11"></script>
+  <script defer src="deck.js?v=11"></script>
+  <script defer src="call.js?v=11"></script>
+  <script defer src="coast.js?v=11"></script>
   <script defer src="games.js?v=9"></script>
   <script defer src="works.js?v=9"></script>
   <script defer src="cases.js?v=10"></script>
   <script defer src="music.js?v=10"></script>
-  <script defer src="rooms.js?v=9"></script>
+  <script defer src="rooms.js?v=11"></script>
 </head>
 <body>
   <main class="journey">
@@ -89,13 +111,29 @@
       </div>
       <div class="realm-type"><span class="realm-intro"></span><div>Digital<br><em>Attic</em></div><span class="realm-sign">蔡玮晨 &nbsp; / &nbsp; 个人数字阁楼</span></div>
     </div>
+    <div id="neon-stage" hidden>
+      <div class="nc-workshop" aria-hidden="true">
+        <canvas class="nc-rain"></canvas>
+      </div>
+      <div class="nc-headline">
+        <h1 class="nc-title" aria-label="Digital Attic"></h1>
+        <p>个人数字阁楼</p>
+      </div>
+      <div id="deckCamera"><div id="nightDeck" role="group" aria-label="个人档案接入终端"></div></div>
+      <button class="nc-disc" data-room="music" type="button">
+        <span class="nc-drive" aria-hidden="true"></span>
+        <span class="nc-track">最近在听<i aria-hidden="true"></i></span>
+      </button>
+    </div>
     <button class="disc-caption" data-room="music"><span>♫</span> 最近在听</button>
     <header>
       <button class="brand" data-action="home" aria-label="蔡玮晨，回到首页">
         <img src="assets/heart.svg" alt="">WEICHEN CAI <span>/</span> <span>蔡玮晨</span>
       </button>
       <div class="tools">
-        <button data-action="sound" aria-pressed="false"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="sound">SOUND OFF</span></button>
+        <button data-action="sound" aria-label="网页音效" aria-pressed="false"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="sound">SOUND OFF</span>
+          <svg aria-hidden="true" class="nc-audio" viewBox="0 0 29 24"><path fill="currentColor" d="M2 8h5l6-5v18l-6-5H2Z"/><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path class="audio-on" d="M17 7.5q5 4.5 0 9M20.5 4q9.5 8 0 16"/><path class="audio-off" d="m18 9 6 6m-6 0 6-6"/></g></svg>
+        </button>
         <button data-action="menu" class="hamburger" aria-label="打开目录" aria-haspopup="dialog"><i></i><i></i></button>
       </div>
     </header>

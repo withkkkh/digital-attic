@@ -85,6 +85,7 @@
     stage.classList.toggle('moving',moving);
     get('.quick').inert=moving;
     view.style.setProperty('--journey',value);
+    if (document.documentElement.dataset.theme==='neon') window.nightCity.camera(value);
     dive.style.opacity=String(moving ? 1-smooth(.05,.24,p) : 1);
     dive.style.pointerEvents=moving?'none':'auto';
     dive.tabIndex=end?-1:0;
@@ -115,6 +116,10 @@
   }
   function travel(toCoast) {
     if(hasDialog()) return;
+    if (document.documentElement.dataset.theme==='neon' && toCoast!==here) {
+      if (toCoast) play([110,220,554.37,830.61]);
+      else play([415.30,207.65,110]);
+    }
     destination=Number(toCoast);
     clearTimeout(settle);
     cancelAnimationFrame(frame);
@@ -151,6 +156,7 @@
     if(hasDialog() || event.altKey || event.metaKey || event.ctrlKey) return;
     if((event.key==='Escape'||event.key.toLowerCase()==='b') && destination) travel(false);
     if(frame) return;
+    if (document.documentElement.dataset.theme==='neon' && here && event.target.closest?.('.responses') && ['ArrowUp','ArrowDown'].includes(event.key)) return;
     if(!here && ['ArrowDown','PageDown','End'].includes(event.key)) {
       event.preventDefault();
       travel(true);

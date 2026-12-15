@@ -4,6 +4,7 @@
   if (!room) return;
   const demo = !Array.isArray(window.TRACKS) || !window.TRACKS.length;
   const colors = ['#f76e56','#60a1d0','#9974b3','#41b295','#e8a42a','#cd8299','#3c4853','#475ec5'];
+  const mouldURL=i=>'assets/case-'+(i%colors.length+1)+'.webp';
   const sketches = [
     ['Coastline','32 579a75 39 72 539'],
     ['Blue Hour','57a7 59 357a 975'],
@@ -66,13 +67,14 @@
     if(slot>=n)card.setAttribute('aria-hidden','true');
     card.setAttribute('aria-label',t.title || 'Track '+pad(i+1));
     card.style.setProperty('--case',colors[i%colors.length]);
+    card.style.setProperty('--mould','url("'+mouldURL(i)+'")');
     card.innerHTML=`<span class="music-box">
-      <i class="music-spine music-left"></i><i class="music-spine music-right"></i>
+      <i class="music-spine music-left"><i></i></i><i class="music-spine music-right"><i></i></i>
       <span class="music-face">
-        <span class="music-air"></span><span class="music-lights">◉ ◉ ◉</span><span class="music-code">D A &nbsp;&nbsp; / &nbsp;&nbsp; ${pad(i+1)}</span>
-        <i class="music-screw"></i><i class="music-screw"></i><i class="music-screw"></i><i class="music-screw"></i>
+        <span class="music-lamp"></span>
         <span class="music-window"><span class="music-art"></span></span>
-        <span class="music-label"><b></b><small>DA · ${pad(i+1)} / ${pad(n)} &nbsp; STEREO</small><span class="music-barcode"></span><strong>kkkh</strong></span><span class="music-catchlight"></span><span class="music-shade"></span>
+        <span class="music-label"><b></b><small>DA · ${pad(i+1)} / ${pad(n)} &nbsp; DIGITAL ATTIC</small><span class="music-barcode"></span><strong><i></i>kkkh</strong></span>
+        <span class="music-shade"></span><span class="music-catchlight"></span>
       </span></span>`;
     card.querySelector('b').textContent=card.getAttribute('aria-label');
     const art=card.querySelector('.music-art');
@@ -83,27 +85,44 @@
     }
     card.addEventListener('click',e=>{if(e.detail===0)select(i,true)});
     cards.append(card);
-    return {card,box:card.firstChild,shade:card.querySelector('.music-shade'),glint:card.querySelector('.music-catchlight')};
+    return {
+      card,box:card.firstChild,art:art.firstElementChild,
+      shade:card.querySelector('.music-shade'),glint:card.querySelector('.music-catchlight'),
+      foil:card.querySelector('strong i'),edges:card.querySelectorAll('.music-spine i')
+    };
   });
 
   // Generate one small mono WAV at a time. The same <audio> handles real
   // tracks and sketches, including seeking, interruption and mini playback.
-  function sample(index) {
+  function sample(index,notes) {
     const rate=22050, step=.32+index*.012;
-    const melody=sketches[index][1].replace(/ /g,'').split('').map(x=>parseInt(x,16));
+    const melody=notes.replace(/ /g,'').split('').map(x=>parseInt(x,16));
     const count=Math.ceil(rate*(step*48+1.5));
     const bytes=new ArrayBuffer(44+count*2), view=new DataView(bytes);
     function tag(i,s){[...s].forEach((c,j)=>view.setUint8(i+j,c.charCodeAt(0)))}
     const int=(i,x)=>view.setUint32(i,x,true), short=(i,x)=>view.setInt16(i,x,true);
     tag(0,'RIFF');int(4,36+count*2);tag(8,'WAVEfmt ');int(16,16);short(20,1);short(22,1);
     int(24,rate);int(28,rate*2);short(32,2);short(34,16);tag(36,'data');int(40,count*2);
-    const pcm=new Float32Array(count);
+    const pcm=new Float32Array(count),tones=new Map();
     function sound(at,note,gain,decay) {
-      const start=Math.round(at*rate),freq=2*Math.PI*246.94*2**((note+index)/12);
-      for(let i=0;i<rate*decay*5 && i+start<count;i++){
-        const t=i/rate,f=t*freq;
-        pcm[start+i]+=gain*Math.min(1,t*70)*Math.exp(-t/decay)*(Math.sin(f)+.18*Math.sin(f*2)+.055*Math.sin(f*3));
+      const start=Math.round(at*rate),key=note+':'+decay;
+      let tone=tones.get(key);
+      if(!tone){
+        // Rotate a unit vector once per sample. Reuse each note, including its
+        // envelope and first three harmonics, wherever it recurs in the loop.
+        const phase=2*Math.PI*246.94*2**((note+index)/12)/rate;
+        const ds=Math.sin(phase),dc=Math.cos(phase),fall=Math.exp(-1/(rate*decay));
+        let s=0,c=1,amp=gain;
+        tone=new Float64Array(Math.ceil(rate*decay*5));
+        for(let i=0;i<tone.length;i++){
+          tone[i]=amp*Math.min(1,i*70/rate)*s*(1.165+.36*c-.22*s*s);
+          const next=s*dc+c*ds;
+          c=c*dc-s*ds;s=next;amp*=fall;
+        }
+        tones.set(key,tone);
       }
+      const end=Math.min(count-start,tone.length);
+      for(let i=0;i<end;i++)pcm[start+i]+=tone[i];
     }
     for(let j=0;j<48;j++) {
       const pitch=melody[j%melody.length];
@@ -112,11 +131,11 @@
       if(j%2===0) sound((j+.7)*step,pitch+12,.059,.34);
     }
     pcm.forEach((value,k)=>short(44+2*k,Math.max(-1,Math.min(value,1))*31500*Math.min(1,(count-k)/rate)));
-    return URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}));
+    return bytes;
   }
 
   let position=0, goal=0, current=0, loaded=-1, objectURL='', playing=false, shown=false;
-  let drag=null, frame=0, lastFrame=0, velocity=0, wheelEnd=0, visibleRadius=6, rim=1.5;
+  let drag=null, frame=0, lastFrame=0, velocity=0, wheelEnd=0, rim=1.5;
   let wheelTarget=0, lastWheel=0, lastStep=0;
   const player=new Audio();
   player.preload='metadata';
@@ -155,21 +174,44 @@
     $('prev').disabled=$('next').disabled=n<2;
     controls();
   }
-  // Synthesize each demo once, in idle slots, keeping WAV work off drag frames.
+  // Precompute the optional demos off the UI thread. The synchronous path is
+  // only for an immediate play gesture before warmup, or a restricted browser.
   const clips=[];
-  function clip(i){return clips[i] || (clips[i]=sample(i))}
-  const idle=window.requestIdleCallback||((fn)=>setTimeout(fn,180));
-  function prepare(i){
-    if(!demo||i>=n)return;
-    idle(()=>{
-      if(frame||drag||wheelEnd||document.hidden){setTimeout(()=>prepare(i),480);return}
-      clip(i);prepare(i+1);
-    });
+  function cacheClip(i,bytes){
+    return clips[i]??=URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}));
   }
-  function load(){
+  let warming=false;
+  function prepare(){
+    if(!demo || typeof Worker==='undefined')return;
+    const source='const synth='+sample.toString()+';onmessage=({data:[i,notes]})=>{const bytes=synth(i,notes);postMessage([i,bytes],[bytes])}';
+    const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
+    let worker,pending=n;
+    function stop(){
+      warming=false;
+      worker?.terminate();URL.revokeObjectURL(url);
+      if(shown)load();
+    }
+    try{
+      worker=new Worker(url);warming=true;
+      worker.onmessage=({data:[i,bytes]})=>{
+        cacheClip(i,bytes);
+        if(i===current&&shown)load();
+        if(!--pending)stop();
+      };
+      worker.onerror=stop;
+      sketches.forEach((entry,i)=>worker.postMessage([i,entry[1]]));
+    }catch{stop()}
+  }
+  function load(immediate=false){
     if(loaded===current) return;
+    if(demo && warming && !clips[current] && !immediate){
+      loaded=-1;
+      if(player.hasAttribute('src')){player.removeAttribute('src');player.load()}
+      progress();
+      return;
+    }
     loaded=current;
-    objectURL=demo?clip(current):'';
+    objectURL=demo?(clips[current]||cacheClip(current,sample(current,sketches[current][1]))):'';
     const src=objectURL || tracks[current].src;
     if(src)player.src=src;
     else {player.removeAttribute('src');player.load()}
@@ -178,7 +220,7 @@
   function play(){
     const t=tracks[current];
     if(!demo&&!t.src)return;
-    load();
+    load(true);
     const startTrack=loaded;
     player.play().catch(e=>{
       if(startTrack!==loaded||e.name==='AbortError')return;
@@ -207,39 +249,78 @@
   const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
   const limit=x=>n===2?clamp(x,0,1):x;
   const unit=()=>Math.max(90,cards.clientWidth*.68);
+  const smooth=x=>x*x*(3-2*x);
+  // Small inspection movement, independent of the shelf's selection spring.
+  let aimX=0,aimY=0,leanX=0,leanY=0,leanFrame=0,leanTime=0;
+  function followPointer(t){
+    const k=1-Math.exp(-Math.min(55,t-(leanTime||t-16))/78);
+    leanX+=(aimX-leanX)*k;leanY+=(aimY-leanY)*k;
+    if(Math.abs(leanX-aimX)+Math.abs(leanY-aimY)>.002 && shown && !motion.matches){
+      leanTime=t;
+      leanFrame=requestAnimationFrame(followPointer);
+    }else{
+      leanX=aimX;leanY=aimY;leanTime=leanFrame=0;
+    }
+    if(!frame&&shown)paint();
+  }
+  function aim(x=0,y=0){
+    if(x===aimX&&y===aimY)return;
+    aimX=x;aimY=y;
+    if(!leanFrame)leanFrame=requestAnimationFrame(followPointer);
+  }
+  rack.addEventListener('pointerleave',()=>aim());
+  motion.addEventListener('change',()=>aim());
+  function offset(f){
+    const front=Math.min(f,1),slope=Math.max(0,f-1);
+    const raw=.736*front+front*(1-front)*(.015+.169*front)
+      +.135*slope+.039*(1-Math.exp(-slope*2.6));
+    return f<=.5?raw:Math.min(raw,rim-(.143+.126*Math.exp(-slope*2)));
+  }
+  let renderCases;
   function paint(){
     // The centre pair clear each other at half travel, then turn edge-on.
     // A smooth tangent at the shoulder avoids snapping from face to spine.
-    items.forEach(({card,box,shade,glint},i)=>{
+    const outer=clamp(Math.floor((rim-.955)/.135)+1,1,7),poses=[];
+    items.forEach(({card,box,shade,glint,art,edges,foil},i)=>{
       let d=i-position;
       if(n>2)d-=Math.round(d/itemCount)*itemCount;
       const f=Math.abs(d),side=Math.sign(d);
-      if(f>visibleRadius){card.hidden=true;return}
+      if(f>=outer+1){
+        if(!card.hidden)card.hidden=true;
+        if(card.getAttribute('aria-current')==='true')card.setAttribute('aria-current','false');
+        return;
+      }
       if(card.hidden)card.hidden=false;
       const front=Math.min(f,1);
       const slope=Math.max(0,f-1);
       const turn=front*(1.30-.30*front);
-      const angle=side*(-65*turn-14*(1-Math.exp(-slope*2.1)))-3*(1-turn);
-      const firstWidth=.685;
-      const raw=firstWidth*front+front*(1-front)*(.05+.225*front)
-        +.135*slope+.087*(1-Math.exp(-slope*2.6));
-      // Fold the outer sleeve behind its neighbour before it reaches the stop.
-      const edge=rim-(.173+.115*Math.exp(-slope*2));
-      const spread=f<=.5?raw:Math.min(raw,edge);
-      const outer=Math.max(1,Math.floor((rim-.955)/.135)+1);
-      card.style.opacity=String(clamp((outer+.85-f)*1.25,0,1));
-      const scale=1-.071*turn-.033*(1-Math.exp(-slope));
+      const inspection=1-smooth(front);
+      const angle=side*(-65*turn-14*(1-Math.exp(-slope*2.1)))-3*(1-turn)+leanX*4.1*inspection;
+      // Return each outgoing cassette behind the last solid spine. Fading the
+      // whole body would make the print and metal hardware look transparent.
+      const behind=smooth(Math.max(0,f-outer));
+      const spread=offset(f)*(1-behind)+(offset(outer)-.036)*behind;
+      const scale=1-.071*turn-.033*(1-Math.exp(-slope))-.026*behind;
       const tilt=(-1.2+1.2*front)-clamp(velocity*.15,-1.4,1.4)*(1-front);
+      if(renderCases)poses.push({i,f,x:side*spread,scale,angle,tilt,lean:-leanY*2.2*inspection,light:leanX*inspection});
       card.style.transform='translate3d('+(100*side*spread)+'%,0,0) scale('+scale+')';
       const order=200-Math.round(f*10);
       if(card.style.zIndex!==String(order))card.style.zIndex=order;
-      box.style.transform='perspective(90em) rotateY('+angle+'deg) rotateZ('+tilt+'deg)';
-      shade.style.opacity=String(turn*.16+.14*(1-Math.exp(-slope)));
-      glint.style.opacity=String(.16+.55*(1-front));
-      glint.style.transform='translate3d('+clamp(d*42,-43,43)+'%,0,0)';
+      box.style.transform='perspective(90em) rotateX('+(-leanY*2.2*inspection)+'deg) rotateY('+angle+'deg) rotateZ('+tilt+'deg)';
+      // Let the print recess shift independently from the reflection on the lid.
+      const facing=Math.sin(angle*Math.PI/180);
+      if(art)art.style.transform='translate3d('+(-2.3*facing)+'%,0,0) scale(1.052)';
+      shade.style.opacity=String(turn*.15+.13*(1-Math.exp(-slope)));
+      const lightX=-facing*47+leanX*19*inspection;
+      glint.style.opacity=String(.78-.31*turn);
+      glint.style.transform='translate3d('+lightX+'%,'+leanY*3.5*inspection+'%,0)';
+      foil.style.transform='translate3d('+(-lightX*.83)+'%,0,0)';
+      const flare=clamp(-35+28*f+side*6+6*leanY,-45,52);
+      edges[angle<0?1:0].style.transform='translate3d(0,'+flare+'%,0)';
       const selected=f<.5;
       if((card.getAttribute('aria-current')==='true')!==selected)card.setAttribute('aria-current',String(selected));
     });
+    if(shown&&renderCases)renderCases(poses);
   }
   // Exact solution for a critically damped spring. Velocity survives a change
   // of target so rapid key repeats, flings and trackpad scrolls stay continuous.
@@ -267,7 +348,7 @@
     if(next!==current){
       const wasPlaying=!player.paused;
       player.pause();playing=false;current=next;
-      metadata();load();
+      metadata();load(wasPlaying);
       if(wasPlaying)play();
       else if(typeof window.play==='function')window.play([800]);
     }
@@ -287,6 +368,7 @@
   $('next').addEventListener('click',()=>step(1));
   rack.addEventListener('pointerdown',e=>{
     if(!e.isPrimary||e.button!==0)return;
+    aim();
     stopWheel();
     cancelAnimationFrame(frame);
     frame=lastFrame=velocity=0;
@@ -295,6 +377,12 @@
     rack.setPointerCapture(e.pointerId);
   });
   rack.addEventListener('pointermove',e=>{
+    if(!drag && e.pointerType==='mouse' && !e.buttons && !motion.matches){
+      const rect=cards.getBoundingClientRect();
+      const x=(e.clientX-rect.left)/rect.width*2-1, y=(e.clientY-rect.top)/rect.height*2-1;
+      const influence=1-smooth(clamp((Math.abs(x)-.88)/.56,0,1));
+      aim(x*influence,clamp(y,-1,1)*influence);
+    }
     if(!drag||!e.isPrimary||n<2)return;
     const dx=e.clientX-drag.x;
     if(!drag.moved&&Math.abs(dx)<4)return;
@@ -348,13 +436,34 @@
   function resize(){
     if(!cards.clientWidth)return;
     rim=$('line').clientWidth*.457/cards.clientWidth;
-    visibleRadius=clamp((rim-.77)/.135+2,2.6,7.99);
     paint();
   }
   new ResizeObserver(resize).observe(rack);
-  metadata();paint();prepare(0);
+  function initCases(){
+    if(renderCases!==undefined)return;
+    try{renderCases=window.createCases?.(room,tracks,mouldURL) || null}
+    catch(error){renderCases=null;console.warn('Using CSS cases because WebGL could not start.',error)}
+  }
+  // Warm the shader when the visitor reaches for the CD or the music tab.
+  function approach(e){
+    if(!e.target.closest('[data-room="music"]'))return;
+    document.removeEventListener('pointerover',approach);
+    document.removeEventListener('focusin',approach);
+    initCases();
+  }
+  document.addEventListener('pointerover',approach);
+  document.addEventListener('focusin',approach);
+  metadata();paint();prepare();
   window.musicRoom={
-    show(){shown=true;load();controls();resize()},
-    hide(){shown=false;drag=null;stopWheel();cancelAnimationFrame(frame);frame=lastFrame=velocity=0;position=goal;paint();controls()}
+    show(){
+      shown=true;load();controls();
+      initCases();
+      resize();
+    },
+    hide(){
+      shown=false;drag=null;stopWheel();cancelAnimationFrame(frame);cancelAnimationFrame(leanFrame);
+      frame=lastFrame=velocity=leanFrame=leanTime=leanX=leanY=aimX=aimY=0;
+      position=goal;paint();controls();
+    }
   };
 })();
